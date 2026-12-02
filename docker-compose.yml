@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16
+    container_name: chalo-postgres
+    environment:
+      POSTGRES_DB: chalochalein
+      POSTGRES_USER: chalo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

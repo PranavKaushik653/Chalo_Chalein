@@ -1,399 +1,360 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chalo Chalein | India's Youth & Millennial Group Travel Marketplace</title>
-  <meta name="description" content="Discover verified experiential group trips across India. Safe Escrow token bookings, transparent community batches, and curated tour operators.">
+  <title>Chalo Chalein | Group Travel & Escrow Marketplace</title>
+  <meta name="description" content="Discover verified experiential group travel packages across India. 100% Escrow token protection and community batches for youth and millennial travelers.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="agent-widget.css">
 </head>
 <body>
 
-  <!-- TOP ANNOUNCEMENT BANNER -->
-  <aside class="top-announcement" aria-label="Escrow Guarantee Notice">
-    <div class="announcement-content">
-      <span class="escrow-pill">🛡️ 100% Escrow Guarantee</span>
-      <p>Your money stays locked safely until 24 hours before departure. Lock seats with small token amounts!</p>
-      <button class="banner-close-btn" id="bannerCloseBtn" title="Dismiss banner">&times;</button>
-    </div>
-  </aside>
-
-  <!-- MAIN NAVIGATION -->
-  <header class="main-header" id="mainHeader">
-    <div class="header-container">
+  <!-- SITE HEADER -->
+  <header class="site-header">
+    <div class="app-wrapper header-inner">
       
-      <!-- Logo -->
-      <a href="#" class="brand-logo" id="logoLink">
-        <div class="logo-mark">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
-            <path d="M16 3L3 10L16 17L29 10L16 3Z" fill="var(--color-terracotta)"/>
-            <path d="M7 16L3 18L16 25L29 18L25 16L16 21L7 16Z" fill="var(--color-sage)"/>
-            <path d="M3 24L7 26L16 31L25 26L29 24L16 29L3 24Z" fill="var(--color-ochre)"/>
-          </svg>
-        </div>
-        <div class="logo-text">
-          <span class="logo-title">Chalo Chalein</span>
-          <span class="logo-tagline">Group Trips &amp; Escrow</span>
+      <!-- Brand Logo -->
+      <a href="#" class="brand" id="brandLogoBtn" aria-label="Chalo Chalein Home">
+        <div class="brand-mark">CC</div>
+        <div class="brand-info">
+          <span class="brand-title">Chalo Chalein</span>
+          <span class="brand-subtitle">Group Trips &bull; Escrow Protection</span>
         </div>
       </a>
 
-      <!-- Desktop Nav Links -->
-      <nav class="desktop-nav" aria-label="Main Navigation">
-        <button class="nav-link active" data-view="explore">Explore Trips</button>
-        <button class="nav-link" data-view="how-it-works">How Escrow Works</button>
-        <button class="nav-link" id="navDashboardBtn" data-view="dashboard">
-          <span class="dashboard-nav-text">My Dashboard</span>
-          <span class="badge-role" id="headerRoleBadge">Traveller</span>
+      <!-- Primary Navigation -->
+      <nav class="site-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="explore">Explore Trips</button>
+        <button class="nav-item" data-view="how-it-works">How Escrow Works</button>
+        <button class="nav-item" data-view="dashboard" id="navDashboardBtn">
+          <span id="navDashboardLabel">My Dashboard</span>
         </button>
       </nav>
 
-      <!-- User Role & Action Area -->
-      <div class="header-actions">
-        <!-- Quick Switch Demo Role pill -->
-        <div class="role-switch-pill" title="Quick switch between viewing as a Traveller or an Organiser">
-          <span class="role-switch-label">Role:</span>
-          <button class="role-toggle-btn active" id="roleToggleTraveller" data-role="traveller">Traveller</button>
-          <button class="role-toggle-btn" id="roleToggleOrganiser" data-role="organiser">Organiser</button>
-        </div>
-
-        <!-- Auth Button / User Profile -->
-        <div class="auth-wrapper" id="authWrapper">
-          <button class="btn btn-outline-earth" id="openAuthModalBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Sign In / Join</span>
+      <!-- Header Controls: Role Pill, Theme, Backend Status & Auth -->
+      <div class="header-controls">
+        
+        <!-- Role Switcher Pill -->
+        <div class="role-pill-switch" title="Switch viewpoint between Traveller and Organiser">
+          <button class="role-pill-btn active" id="btnRoleTraveller" data-role="traveller">
+            <span>🎒 Traveller</span>
+          </button>
+          <button class="role-pill-btn" id="btnRoleOrganiser" data-role="organiser">
+            <span>🏕️ Organiser</span>
           </button>
         </div>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
-          <span></span>
-          <span></span>
-          <span></span>
+        <!-- Backend Online / Offline Status Badge -->
+        <div class="backend-indicator" id="backendStatusIndicator" title="Checking Spring Boot Web Backend at localhost:8080">
+          <span class="status-dot"></span>
+          <span id="backendStatusText">Backend</span>
+        </div>
+
+        <!-- Theme Toggle Button (Light Off-White / Dark) -->
+        <button class="btn-icon" id="themeToggleBtn" aria-label="Toggle light/dark theme" title="Toggle Light/Dark Theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
         </button>
-      </div>
 
-    </div>
+        <!-- User Authentication Pill -->
+        <div id="authContainer">
+          <button class="user-btn" id="openAuthModalBtn">
+            <div class="user-avatar-mini" id="headerAvatar">?</div>
+            <span id="headerUserName">Sign In</span>
+          </button>
+        </div>
 
-    <!-- Mobile Drawer Navigation -->
-    <div class="mobile-drawer" id="mobileDrawer">
-      <div class="mobile-drawer-header">
-        <span class="mobile-drawer-title">Menu</span>
-        <button class="mobile-drawer-close" id="mobileDrawerClose">&times;</button>
-      </div>
-      <div class="mobile-drawer-body">
-        <div class="mobile-role-selector">
-          <label>Viewing platform as:</label>
-          <div class="mobile-role-buttons">
-            <button class="btn btn-sm role-select-mobile active" data-role="traveller">🎒 Traveller</button>
-            <button class="btn btn-sm role-select-mobile" data-role="organiser">🏕️ Organiser</button>
-          </div>
-        </div>
-        <div class="mobile-nav-links">
-          <button class="mobile-nav-link active" data-view="explore">🧭 Explore Trips</button>
-          <button class="mobile-nav-link" data-view="dashboard">📊 Dashboard</button>
-          <button class="mobile-nav-link" data-view="how-it-works">🛡️ How Escrow Works</button>
-        </div>
-        <div class="mobile-auth-area" id="mobileAuthArea">
-          <!-- Populated by JS -->
-        </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN APP CONTAINER -->
-  <main id="appContainer">
+  <!-- MAIN VIEW CONTAINER -->
+  <main id="mainContainer">
 
-    <!-- VIEW 1: EXPLORE / MARKETPLACE VIEW -->
-    <section class="view-section active" id="viewExplore">
+    <!-- ==================== VIEW 1: EXPLORE TRIPS ==================== -->
+    <section class="view-panel active" id="viewExplore">
       
       <!-- HERO BANNER -->
-      <section class="hero-section">
-        <div class="hero-container">
-          <div class="hero-content">
-            <div class="hero-badge">
-              <span class="dot"></span>
-              India's 1st Escrow-Protected Group Travel Platform
-            </div>
-            <h1 class="hero-title">
-              Chalo Chalein! Explore India with <span class="highlight-earth">Curated Travel Communities</span>
-            </h1>
-            <p class="hero-subtitle">
-              Say goodbye to risky Instagram DM transfers. Reserve high-vibe group batches to Spiti, Meghalaya, Kasol &amp; Kerala with <strong>₹1,000–₹2,000 token locks</strong>. Protected by escrow until departure.
-            </p>
-
-            <!-- Quick Trust Highlights -->
-            <div class="hero-perks">
-              <div class="perk-item">
-                <span class="perk-icon">🔒</span>
-                <span>Money Held in Escrow</span>
-              </div>
-              <div class="perk-item">
-                <span class="perk-icon">✨</span>
-                <span>Verified GST &amp; Community Hosts</span>
-              </div>
-              <div class="perk-item">
-                <span class="perk-icon">⚡</span>
-                <span>Lock Seat with 15% Token</span>
-              </div>
-            </div>
+      <section class="hero-banner">
+        <div class="app-wrapper hero-content">
+          <div class="hero-pill-tag">
+            <span>🛡️ India's 1st Escrow-Protected Group Travel Platform</span>
           </div>
+          <h1 class="hero-title">
+            Find Your Tribe. <span class="highlight">Explore India.</span>
+          </h1>
+          <p class="hero-subtitle">
+            Say goodbye to risky UPI transfers to strangers on Instagram. Reserve spots in curated youth community batches with <strong>₹1,000–₹2,000 token locks</strong>, held safely in escrow until departure.
+          </p>
 
-          <!-- Hero Search Box Card -->
-          <div class="hero-search-card">
-            <div class="search-card-header">
-              <h3>Find Your Next Expedition</h3>
-              <p>Filter through verified community trips &amp; batches</p>
+          <div class="hero-badges-row">
+            <div class="hero-trust-item">
+              <span>🔒</span>
+              <span>100% Escrow Protection</span>
             </div>
-            <form class="search-form" id="mainSearchForm" onsubmit="event.preventDefault();">
-              <div class="form-group-search">
-                <label for="searchInput">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                  Where do you want to go?
-                </label>
-                <input type="text" id="searchInput" placeholder="Search Spiti, Kasol, Meghalaya, Kerala, Ladakh..." autocomplete="off">
-              </div>
-
-              <div class="form-row-search">
-                <div class="form-group-search">
-                  <label for="vibeFilterSelect">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                    Trip Vibe
-                  </label>
-                  <select id="vibeFilterSelect">
-                    <option value="ALL">All Categories</option>
-                    <option value="High Altitude Trek">High Altitude Trek</option>
-                    <option value="Backpacking & Culture">Backpacking &amp; Culture</option>
-                    <option value="Road Trip">Road Trip / 4x4</option>
-                    <option value="Beach & Chill">Beach &amp; Chill</option>
-                    <option value="Weekend Getaway">Weekend Getaway</option>
-                  </select>
-                </div>
-
-                <div class="form-group-search">
-                  <label for="budgetFilterSelect">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-                    Max Budget
-                  </label>
-                  <select id="budgetFilterSelect">
-                    <option value="ALL">Any Budget</option>
-                    <option value="8000">Under ₹8,000</option>
-                    <option value="15000">Under ₹15,000</option>
-                    <option value="25000">Under ₹25,000</option>
-                    <option value="40000">Under ₹40,000</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="search-actions">
-                <button type="button" class="btn btn-primary-earth w-100" id="heroSearchSubmitBtn">
-                  <span>Explore 20+ Available Batches</span>
-                </button>
-              </div>
-            </form>
+            <div class="hero-trust-item">
+              <span>⚡</span>
+              <span>10-Minute Concurrency Seat Lock</span>
+            </div>
+            <div class="hero-trust-item">
+              <span>✨</span>
+              <span>Verified GST & Community Operators</span>
+            </div>
+            <div class="hero-trust-item">
+              <span>🚨</span>
+              <span>24/7 Safety & SOS Dispatch</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- DISCOVERY & LISTINGS SECTION -->
-      <section class="catalog-section" id="catalogSection">
-        <div class="section-container">
+      <!-- SEARCH & MULTI-FILTERS SECTION -->
+      <section class="filters-section">
+        <div class="app-wrapper filters-wrapper">
           
-          <!-- Category Quick Filters -->
-          <div class="filter-bar-wrapper">
-            <div class="filter-chips-scroll" id="categoryChipsContainer">
-              <button class="chip active" data-category="ALL">🌿 All Batches</button>
-              <button class="chip" data-category="High Altitude Trek">🏔️ High Altitude Treks</button>
-              <button class="chip" data-category="Backpacking & Culture">🎒 Backpacking</button>
-              <button class="chip" data-category="Road Trip">🚙 4x4 Road Trips</button>
-              <button class="chip" data-category="Beach & Chill">🌊 Coastal &amp; Beach</button>
-              <button class="chip" data-category="Weekend Getaway">🏕️ Weekend Escapes</button>
+          <div class="search-primary-row">
+            <!-- Search Text Input -->
+            <div class="search-input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="searchInput" class="search-input" placeholder="Search destination, Spiti, Kasol, Meghalaya, Kerala, trek..." autocomplete="off">
             </div>
 
-            <!-- Sorting & Result Stats -->
-            <div class="sort-and-stats">
-              <span class="results-count" id="resultsCount">Showing 6 batches</span>
-              <div class="sort-wrapper">
-                <label for="sortSelect">Sort:</label>
-                <select id="sortSelect" class="sort-dropdown">
-                  <option value="recommended">Featured / Curated</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="date-soon">Departing Soonest</option>
-                  <option value="seats-left">Filling Fast</option>
-                </select>
-              </div>
-            </div>
+            <!-- Max Budget Select -->
+            <select id="budgetSelect" class="filter-select" aria-label="Filter by maximum budget">
+              <option value="ALL">Any Budget</option>
+              <option value="8000">Under ₹8,000</option>
+              <option value="15000">Under ₹15,000</option>
+              <option value="25000">Under ₹25,000</option>
+              <option value="40000">Under ₹40,000</option>
+            </select>
+
+            <!-- Sort By Select -->
+            <select id="sortSelect" class="filter-select" aria-label="Sort trips">
+              <option value="date_asc">Departing Soonest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="seats_asc">Fewest Seats Left</option>
+            </select>
           </div>
 
-          <!-- Trip Cards Grid -->
+          <!-- Category Chips -->
+          <div class="category-chips-row" id="categoryChips">
+            <button class="category-chip active" data-category="ALL">🌿 All Batches</button>
+            <button class="category-chip" data-category="High Altitude Trek">🏔️ High Altitude Trek</button>
+            <button class="category-chip" data-category="Backpacking & Culture">🎒 Backpacking & Culture</button>
+            <button class="category-chip" data-category="Road Trip">🚙 4x4 Road Trip</button>
+            <button class="category-chip" data-category="Beach & Chill">🌊 Beach & Chill</button>
+            <button class="category-chip" data-category="Weekend Getaway">🏕️ Weekend Getaway</button>
+          </div>
+
+          <!-- Filter Meta Summary -->
+          <div class="filter-meta-bar">
+            <span id="resultsCount">Loading trips...</span>
+            <button class="reset-filters-btn" id="resetFiltersBtn">Reset Filters</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CATALOG / TRIP CARDS GRID -->
+      <section class="catalog-container">
+        <div class="app-wrapper">
           <div class="trips-grid" id="tripsGrid">
-            <!-- Rendered dynamically by JavaScript -->
+            <!-- Dynamic Trip Cards Rendered by JS -->
           </div>
 
-          <!-- Empty State (Hidden by default) -->
+          <!-- Empty State -->
           <div class="empty-state" id="tripsEmptyState" style="display: none;">
             <div class="empty-icon">🧭</div>
             <h3>No trips matched your search</h3>
-            <p>Try clearing your filters or search for another destination like Spiti, Kasol, or Kerala.</p>
-            <button class="btn btn-secondary-earth" id="clearFiltersBtn">Reset All Filters</button>
+            <p>Try clearing your budget or category filters to discover other adventure batches.</p>
+            <button class="btn btn-secondary" id="emptyClearBtn">Clear All Filters</button>
           </div>
-
         </div>
       </section>
 
     </section>
 
-    <!-- VIEW 2: DASHBOARDS (SWITCHABLE TRAVELLER & ORGANISER) -->
-    <section class="view-section" id="viewDashboard">
-      <div class="section-container">
+    <!-- ==================== VIEW 2: DASHBOARDS ==================== -->
+    <section class="view-panel" id="viewDashboard" style="display: none;">
+      <div class="app-wrapper dashboard-container">
         
         <!-- DASHBOARD HEADER -->
         <div class="dashboard-header-card">
-          <div class="dashboard-user-info">
-            <div class="user-avatar" id="dashAvatar">AS</div>
-            <div class="user-meta">
-              <div class="user-name-role">
+          <div class="dash-user-identity">
+            <div class="dash-avatar-large" id="dashAvatar">AS</div>
+            <div class="dash-meta-text">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <h2 id="dashUserName">Aarav Sharma</h2>
-                <span class="role-tag" id="dashRoleTag">🎒 Traveller</span>
+                <span class="badge badge-earth" id="dashRoleBadge">🎒 Traveller</span>
               </div>
-              <p class="user-contact" id="dashUserContact">aarav.sharma@travelmail.com • Member since March 2026</p>
+              <p id="dashUserEmail">aarav@chalochalein.com • Active Account</p>
             </div>
           </div>
 
-          <!-- Dashboard Switch Controls -->
-          <div class="dash-quick-controls">
-            <div class="role-switch-container">
-              <span class="switcher-hint">Switch Dashboard View:</span>
-              <div class="dashboard-mode-toggle">
-                <button class="mode-btn active" id="btnDashTraveller">Traveller Hub</button>
-                <button class="mode-btn" id="btnDashOrganiser">Organiser Console</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2A. TRAVELLER DASHBOARD VIEW -->
-        <div class="dashboard-subview" id="travellerDashboardView">
-          
-          <!-- Key Stats Row -->
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon earth-clay">🎒</div>
-              <div class="stat-info">
-                <span class="stat-number" id="travellerTripsCount">2</span>
-                <span class="stat-label">Booked Expeditions</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-green">🛡️</div>
-              <div class="stat-info">
-                <span class="stat-number" id="travellerEscrowLocked">₹3,498</span>
-                <span class="stat-label">Held in 100% Escrow</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-ochre">🪙</div>
-              <div class="stat-info">
-                <span class="stat-number" id="travellerChaloCash">₹850</span>
-                <span class="stat-label">ChaloCash Loyalty</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-slate">🚨</div>
-              <div class="stat-info">
-                <span class="stat-number">Active</span>
-                <span class="stat-label">SOS Safety Shield</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Escrow Protection Banner in Dashboard -->
-          <div class="escrow-status-card">
-            <div class="escrow-card-left">
-              <span class="shield-badge">Escrow Safe</span>
-              <h4>Protected Payments Active</h4>
-              <p>Your token deposits are held safely in the Chalo Chalein Trust Account. Organisers only receive payouts 24 hours prior to journey kickoff.</p>
-            </div>
-            <div class="escrow-card-right">
-              <button class="btn btn-sm btn-outline-earth" id="viewEscrowPolicyBtn">Learn About Security</button>
-            </div>
-          </div>
-
-          <!-- Booked Trips List -->
-          <div class="dashboard-section-header">
-            <div>
-              <h3>My Booked Journeys &amp; Passes</h3>
-              <p>Manage token status, view itinerary tickets, and prepare for departure</p>
-            </div>
-            <button class="btn btn-sm btn-secondary-earth" id="browseMoreTripsBtn">Book Another Trip</button>
-          </div>
-
-          <div class="traveller-bookings-list" id="travellerBookingsList">
-            <!-- Injected by JavaScript -->
-          </div>
-
-        </div>
-
-        <!-- 2B. ORGANISER DASHBOARD VIEW -->
-        <div class="dashboard-subview" id="organiserDashboardView" style="display: none;">
-          
-          <!-- Organiser Overview Stats -->
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon earth-clay">🏕️</div>
-              <div class="stat-info">
-                <span class="stat-number" id="orgActiveBatchesCount">3</span>
-                <span class="stat-label">Active Batches</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-green">👥</div>
-              <div class="stat-info">
-                <span class="stat-number" id="orgTotalSeatsBooked">42 / 50</span>
-                <span class="stat-label">Total Seats Filled</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-ochre">💰</div>
-              <div class="stat-info">
-                <span class="stat-number" id="orgEscrowHoldings">₹1,84,500</span>
-                <span class="stat-label">Escrow Payouts Pending</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon earth-slate">⭐</div>
-              <div class="stat-info">
-                <span class="stat-number">4.92 / 5.0</span>
-                <span class="stat-label">Host Community Rating</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Organiser Actions Bar -->
-          <div class="dashboard-section-header">
-            <div>
-              <h3>My Organised Batches &amp; Inventory</h3>
-              <p>Real-time seat locks, traveler rosters, and escrow disintermediation safety</p>
-            </div>
-            <button class="btn btn-primary-earth" id="btnOpenCreateTripModal">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>Host a New Trip</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button class="btn btn-secondary btn-sm" id="btnSwitchDashMode">
+              Switch to Organiser Console &rarr;
+            </button>
+            <button class="btn btn-outline btn-sm" id="btnDashSignOut">
+              Sign Out
             </button>
           </div>
+        </div>
 
-          <!-- Organiser Trips List -->
-          <div class="organiser-trips-list" id="organiserTripsList">
-            <!-- Injected by JavaScript -->
+        <!-- 2A. TRAVELLER HUB -->
+        <div id="travellerHubView">
+          
+          <!-- Key Metrics -->
+          <div class="stats-metric-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Booked Trips</span>
+                <span>🎒</span>
+              </div>
+              <div class="metric-value" id="statTravellerTrips">0</div>
+              <div class="metric-caption">Upcoming departures</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Escrow Protected</span>
+                <span>🛡️</span>
+              </div>
+              <div class="metric-value" id="statTravellerEscrow">₹0</div>
+              <div class="metric-caption">Held in trust account</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>ChaloCash Rewards</span>
+                <span>🪙</span>
+              </div>
+              <div class="metric-value" id="statTravellerCash">₹850</div>
+              <div class="metric-caption">5% earned on departures</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Safety Shield</span>
+                <span>🚨</span>
+              </div>
+              <div class="metric-value" style="color: var(--accent-success);">Active</div>
+              <div class="metric-caption">24x7 SOS GPS dispatch</div>
+            </div>
+          </div>
+
+          <!-- Traveller Bookings Header -->
+          <div class="dash-section-header">
+            <div>
+              <h3>My Booked Journeys & Digital Passes</h3>
+              <p>Track token locks, pay balance before departure, and access tickets</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnTravellerBookAnother">Explore Trips</button>
+          </div>
+
+          <!-- Bookings List -->
+          <div class="bookings-list" id="travellerBookingsList">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+        </div>
+
+        <!-- 2B. ORGANISER CONSOLE -->
+        <div id="organiserConsoleView" style="display: none;">
+          
+          <!-- Key Metrics -->
+          <div class="stats-metric-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Active Batches</span>
+                <span>🏕️</span>
+              </div>
+              <div class="metric-value" id="statOrgBatches">0</div>
+              <div class="metric-caption">Trips hosted on platform</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Seats Booked</span>
+                <span>👥</span>
+              </div>
+              <div class="metric-value" id="statOrgSeats">0</div>
+              <div class="metric-caption">Confirmed & held attendees</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Escrow Payouts</span>
+                <span>💰</span>
+              </div>
+              <div class="metric-value" id="statOrgEscrow">₹0</div>
+              <div class="metric-caption">Released 24h before departure</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span>Host Rating</span>
+                <span>⭐</span>
+              </div>
+              <div class="metric-value">4.92 / 5.0</div>
+              <div class="metric-caption">Verified community reviews</div>
+            </div>
+          </div>
+
+          <!-- Organiser Actions Header -->
+          <div class="dash-section-header">
+            <div>
+              <h3>Hosted Batches & Inventory</h3>
+              <p>Manage seat capacities, real-time passenger rosters, and submit drafts for review</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-outline btn-sm" id="btnOrgApplyKyc">
+                Verify GSTIN / KYC
+              </button>
+              <button class="btn btn-primary btn-sm" id="btnOpenCreateTripModal">
+                + Host a New Batch
+              </button>
+            </div>
+          </div>
+
+          <!-- Organiser Trips Table -->
+          <div class="table-responsive">
+            <table class="modern-table">
+              <thead>
+                <tr>
+                  <th>Batch Title</th>
+                  <th>Destination</th>
+                  <th>Departure Date</th>
+                  <th>Status</th>
+                  <th>Seats Booked</th>
+                  <th>Price / Seat</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="organiserTripsTableBody">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
           </div>
 
         </div>
@@ -401,380 +362,599 @@
       </div>
     </section>
 
-    <!-- VIEW 3: HOW ESCROW WORKS / TRUST & PRD SPEC VIEW -->
-    <section class="view-section" id="viewHowItWorks">
-      <div class="section-container">
-        <div class="how-it-works-hero">
-          <span class="hero-badge">PRD &amp; Architecture Standards</span>
+    <!-- ==================== VIEW 3: HOW ESCROW WORKS ==================== -->
+    <section class="view-panel" id="viewHowItWorks" style="display: none;">
+      <div class="app-wrapper escrow-view-section">
+        
+        <div class="escrow-hero-center">
+          <span class="badge badge-earth">Platform Architecture & Trust</span>
           <h2>Solving Broken Group Travel in India</h2>
-          <p>Why Instagram direct booking puts travelers at risk and causes operational nightmares for tour organizers.</p>
+          <p>Why Instagram direct booking puts travelers at financial risk and creates operational headaches for trip organizers.</p>
         </div>
 
-        <div class="architecture-flow-grid">
-          <div class="flow-card">
-            <div class="flow-step-num">1</div>
+        <div class="escrow-cards-grid">
+          
+          <div class="escrow-flow-card">
+            <div class="flow-step-number">1</div>
             <h3>10-Min Concurrency Seat Lock</h3>
-            <p>When you click "Lock Seat", Redis distributed locks reserve the seat for 10 minutes to prevent double-booking on limited batches.</p>
-            <div class="flow-tag">Redis Lock &bull; Optimistic JPA</div>
+            <p>When you click "Lock Seat", atomic database row locks hold the seat for exactly 10 minutes so nobody can overbook popular weekend batches.</p>
+            <span class="badge badge-subtle">Postgres Atomic Lock</span>
           </div>
 
-          <div class="flow-card">
-            <div class="flow-step-num">2</div>
-            <h3>Token Escrow Safeguard</h3>
-            <p>Pay only ₹1,000–₹2,500 token to lock your seat. Money is held safely in Chalo Chalein escrow until 24h before trip launch.</p>
-            <div class="flow-tag">100% Refundable &bull; Zero Scam</div>
+          <div class="escrow-flow-card">
+            <div class="flow-step-number">2</div>
+            <h3>Small Token Escrow Deposit</h3>
+            <p>Pay only ₹1,000–₹2,000 token to lock your seat. Money remains safely held in the Chalo Chalein Trust Account until 24 hours prior to trip takeoff.</p>
+            <span class="badge badge-pine">100% Refund Guarantee</span>
           </div>
 
-          <div class="flow-card">
-            <div class="flow-step-num">3</div>
-            <h3>Automated Payout Release</h3>
-            <p>Organizers get guaranteed automated payouts via gateway split API (Razorpay/Cashfree) once the batch is verified ready for takeoff.</p>
-            <div class="flow-tag">Automated Delay Queue</div>
+          <div class="escrow-flow-card">
+            <div class="flow-step-number">3</div>
+            <h3>Automated Delayed Payouts</h3>
+            <p>Organizers get guaranteed automated payouts via payment gateway split once the batch is verified ready for takeoff. Zero UPI scam risks.</p>
+            <span class="badge badge-subtle">Automated Delayed Queue</span>
           </div>
 
-          <div class="flow-card">
-            <div class="flow-step-num">4</div>
-            <h3>SOS &amp; ChaloCash Rewards</h3>
-            <p>Every trip gets real-time in-app emergency SOS dispatch and yields 5% ChaloCash reward credits for your next journey.</p>
-            <div class="flow-tag">Loyalty &bull; Safety GPS</div>
+          <div class="escrow-flow-card">
+            <div class="flow-step-number">4</div>
+            <h3>Roster & SOS Safety Shield</h3>
+            <p>Organizers manage verified passenger rosters with emergency contacts in one dashboard, while travelers get real-time 24/7 SOS dispatch.</p>
+            <span class="badge badge-ochre">Emergency SAR Ready</span>
           </div>
+
         </div>
 
-        <div class="trust-cta-card">
-          <h3>Ready to experience seamless group expeditions?</h3>
-          <p>Join thousands of solo travelers, colleges, and adventure seekers across India.</p>
-          <button class="btn btn-primary-earth" id="trustCtaExploreBtn">Browse All Verified Trips</button>
+        <div style="text-align: center; margin-top: 2rem;">
+          <button class="btn btn-primary btn-lg" id="btnEscrowExploreCta">Explore Verified Batches</button>
         </div>
+
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== MODALS & POPUPS ==================== -->
+  <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. AUTH MODAL (LOGIN & SIGNUP FOR TRAVELLER & ORGANISER) -->
-  <div class="modal-backdrop" id="authModal" aria-hidden="true">
-    <div class="modal-dialog auth-dialog">
-      <button class="modal-close-btn" id="authModalClose" title="Close modal">&times;</button>
-      
-      <!-- Role Selector Header in Auth -->
-      <div class="auth-header">
-        <h3 id="authModalTitle">Welcome to Chalo Chalein</h3>
-        <p>Select your role to continue your experience</p>
-
-        <!-- Role Toggle Tabs -->
-        <div class="auth-role-tabs">
-          <button class="auth-role-tab active" id="authTabTraveller" data-role="traveller">
-            <span class="tab-emoji">🎒</span>
-            <span class="tab-title">I am a Traveller</span>
-            <span class="tab-sub">Join trips &amp; book tokens</span>
-          </button>
-          <button class="auth-role-tab" id="authTabOrganiser" data-role="organiser">
-            <span class="tab-emoji">🏕️</span>
-            <span class="tab-title">I am an Organiser</span>
-            <span class="tab-sub">List batches &amp; track escrow</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick 1-Click Demo Buttons for Fast Evaluation -->
-      <div class="quick-demo-login-box">
-        <span class="demo-label">Quick Demo Access:</span>
-        <div class="demo-btn-group">
-          <button type="button" class="btn btn-sm btn-subtle-earth" id="demoTravellerBtn">
-            ⚡ Login as Demo Traveller (Aarav)
-          </button>
-          <button type="button" class="btn btn-sm btn-subtle-earth" id="demoOrganiserBtn">
-            ⚡ Login as Demo Organiser (Wanderlust India)
-          </button>
-        </div>
-      </div>
-
-      <!-- Sign In vs Sign Up Tabs -->
-      <div class="auth-mode-switch">
-        <button class="auth-switch-btn active" id="authSwitchLogin">Sign In</button>
-        <button class="auth-switch-btn" id="authSwitchSignup">Create Account</button>
-      </div>
-
-      <!-- AUTH FORM -->
-      <form class="auth-form" id="authForm">
-        
-        <!-- Field: Full Name / Business Name (Sign Up only) -->
-        <div class="form-group signup-only" id="groupFullName" style="display: none;">
-          <label for="authNameInput" id="authNameLabel">Full Name</label>
-          <input type="text" id="authNameInput" placeholder="e.g. Aarav Sharma">
-        </div>
-
-        <!-- Field: Email -->
-        <div class="form-group">
-          <label for="authEmailInput">Email Address</label>
-          <input type="email" id="authEmailInput" placeholder="name@domain.com" required>
-        </div>
-
-        <!-- Field: Phone Number -->
-        <div class="form-group signup-only" id="groupPhone" style="display: none;">
-          <label for="authPhoneInput">WhatsApp / Contact Number (For Trip Updates &amp; SOS)</label>
-          <input type="tel" id="authPhoneInput" placeholder="+91 98765 43210">
-        </div>
-
-        <!-- Field: Organizer Specific (Instagram Handle & GSTIN) -->
-        <div class="form-group organizer-only signup-only" id="groupOrgFields" style="display: none;">
-          <div class="form-row">
-            <div>
-              <label for="authInstaInput">Instagram Handle</label>
-              <input type="text" id="authInstaInput" placeholder="@wanderlust_expeditions">
-            </div>
-            <div>
-              <label for="authGstInput">GSTIN / Govt Reg ID</label>
-              <input type="text" id="authGstInput" placeholder="07AAAAA0000A1Z5">
-            </div>
-          </div>
-        </div>
-
-        <!-- Field: Password -->
-        <div class="form-group">
-          <label for="authPasswordInput">Password</label>
-          <input type="password" id="authPasswordInput" placeholder="••••••••" required>
-        </div>
-
-        <!-- Form Submit -->
-        <button type="submit" class="btn btn-primary-earth w-100 mt-2" id="authSubmitBtn">
-          Sign In to Chalo Chalein
-        </button>
-
-        <p class="auth-footnote" id="authFootnote">
-          By signing in, you agree to Chalo Chalein's Escrow Safety &amp; Cancellation Terms.
-        </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2. TRIP DETAIL MODAL (ITINERARY, ESCROW BREAKDOWN & BOOKING CTA) -->
+  <!-- 1. TRIP DETAIL & ITINERARY MODAL -->
   <div class="modal-backdrop" id="tripDetailModal" aria-hidden="true">
-    <div class="modal-dialog trip-detail-dialog">
-      <button class="modal-close-btn" id="tripModalClose" title="Close trip details">&times;</button>
-      
-      <div class="trip-modal-scroll" id="tripModalContent">
-        <!-- Injected dynamically by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. SEAT LOCK & TOKEN CONFIRMATION MODAL (PRD State Machine) -->
-  <div class="modal-backdrop" id="bookingConfirmModal" aria-hidden="true">
-    <div class="modal-dialog booking-dialog">
-      <button class="modal-close-btn" id="bookingModalClose" title="Close">&times;</button>
-      
-      <div class="booking-dialog-content" id="bookingDialogContent">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. ORGANISER: CREATE NEW TRIP MODAL -->
-  <div class="modal-backdrop" id="createTripModal" aria-hidden="true">
-    <div class="modal-dialog create-trip-dialog">
-      <button class="modal-close-btn" id="createTripClose" title="Close">&times;</button>
-      
-      <div class="create-trip-header">
-        <span class="badge-role">Organiser Console</span>
-        <h3>Host a New Group Expedition</h3>
-        <p>Publish a batch on Chalo Chalein with automated token lock &amp; escrow guarantee.</p>
-      </div>
-
-      <form id="createTripForm" class="create-trip-form">
-        <div class="form-group">
-          <label for="tripTitleInput">Trip Title *</label>
-          <input type="text" id="tripTitleInput" placeholder="e.g. Spiti Valley Winter Expedition: Frozen Waterfalls" required>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-earth" id="modalTripCategory">Category</span>
+          <h3 id="modalTripTitle" style="margin-top: 0.25rem;">Trip Title</h3>
+          <p id="modalTripDestination">Destination</p>
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="tripDestInput">Destination &amp; Region *</label>
-            <input type="text" id="tripDestInput" placeholder="e.g. Spiti Valley, Himachal Pradesh" required>
-          </div>
-          <div class="form-group">
-            <label for="tripVibeInput">Category / Vibe *</label>
-            <select id="tripVibeInput" required>
-              <option value="High Altitude Trek">High Altitude Trek</option>
-              <option value="Backpacking & Culture">Backpacking &amp; Culture</option>
-              <option value="Road Trip">Road Trip / 4x4</option>
-              <option value="Beach & Chill">Beach &amp; Chill</option>
-              <option value="Weekend Getaway">Weekend Getaway</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="tripStartDateInput">Start Date *</label>
-            <input type="date" id="tripStartDateInput" required>
-          </div>
-          <div class="form-group">
-            <label for="tripEndDateInput">End Date *</label>
-            <input type="date" id="tripEndDateInput" required>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="tripSeatsInput">Total Seats Available *</label>
-            <input type="number" id="tripSeatsInput" min="4" max="50" value="16" required>
-          </div>
-          <div class="form-group">
-            <label for="tripTokenAmountInput">Token Lock Amount (₹) *</label>
-            <input type="number" id="tripTokenAmountInput" min="500" max="10000" step="100" value="1499" required>
-            <small class="field-hint">Non-refundable escrow lock amount</small>
-          </div>
-          <div class="form-group">
-            <label for="tripTotalAmountInput">Total Trip Price (₹) *</label>
-            <input type="number" id="tripTotalAmountInput" min="2000" max="150000" step="500" value="14999" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="tripImageInput">Cover Photo (Earthy Unsplash or Local URL)</label>
-          <input type="url" id="tripImageInput" placeholder="https://images.unsplash.com/photo-...">
-          <small class="field-hint">Leave blank to use our curated soothing nature photo</small>
-        </div>
-
-        <div class="form-group">
-          <label for="tripDescInput">Brief Itinerary &amp; Highlights *</label>
-          <textarea id="tripDescInput" rows="3" placeholder="Describe the day-by-day vibe, homestays, vehicle type, and what is included..." required></textarea>
-        </div>
-
-        <div class="modal-action-footer">
-          <button type="button" class="btn btn-secondary-earth" id="cancelCreateTripBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary-earth">Publish Batch to Marketplace</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 5. ORGANISER: VIEW GUEST LIST & PASSENGERS MODAL -->
-  <div class="modal-backdrop" id="attendeesModal" aria-hidden="true">
-    <div class="modal-dialog attendees-dialog">
-      <button class="modal-close-btn" id="attendeesModalClose" title="Close">&times;</button>
-      
-      <div class="attendees-header" id="attendeesHeader">
-        <!-- Rendered by JS -->
+        <button class="modal-close-btn" id="modalTripClose" aria-label="Close modal">&times;</button>
       </div>
 
-      <div class="attendees-actions-bar" style="display: flex; gap: 0.6rem; margin: 0.75rem 0; flex-wrap: wrap;">
-        <button class="btn btn-sm btn-outline-earth" id="copyWhatsAppNumbersBtn">
-          📋 Copy Numbers for WhatsApp
-        </button>
-        <button class="btn btn-sm btn-subtle-earth" id="exportRosterCsvBtn">
-          📥 Download Guest Roster (CSV)
-        </button>
-      </div>
-
-      <div class="attendees-table-wrap" id="attendeesContent">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. DIGITAL TICKET / BOARDING PASS MODAL -->
-  <div class="modal-backdrop" id="ticketModal" aria-hidden="true">
-    <div class="modal-dialog ticket-dialog">
-      <button class="modal-close-btn" id="ticketModalClose" title="Close ticket">&times;</button>
-      <div class="ticket-wrapper" id="ticketContent">
-        <!-- Rendered dynamically by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. PAY REMAINING BALANCE MODAL -->
-  <div class="modal-backdrop" id="balanceModal" aria-hidden="true">
-    <div class="modal-dialog balance-dialog">
-      <button class="modal-close-btn" id="balanceModalClose" title="Close">&times;</button>
-      <div class="balance-dialog-content" id="balanceContent">
-        <!-- Rendered dynamically by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. SOS EMERGENCY POPUP MODAL (PRD Feature) -->
-  <div class="modal-backdrop" id="sosModal" aria-hidden="true">
-    <div class="modal-dialog sos-dialog">
-      <button class="modal-close-btn" id="sosModalClose" title="Close">&times;</button>
-      <div class="sos-content">
-        <div class="sos-alert-icon">🚨</div>
-        <h3>Trip SOS &amp; Emergency Dispatch</h3>
-        <p>In-app safety protocol for active Chalo Chalein group journeys.</p>
+      <div class="modal-body">
         
-        <div class="sos-info-box">
-          <div class="sos-row">
-            <strong>Batch Organiser:</strong> <span id="sosHostName">Himalayan Nomads</span>
+        <!-- Cover & Quick Meta -->
+        <div style="aspect-ratio: 16/9; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.25rem;">
+          <img id="modalTripImage" src="" alt="Trip cover" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <!-- Host Info Card -->
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem;" id="modalTripOrganizer">Host Community</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);" id="modalTripOrgRating">⭐ 4.9 Verified Host</div>
           </div>
-          <div class="sos-row">
-            <strong>Emergency Helpline:</strong> <span class="phone-link">+91 1800-CHALO-SAFE (24x7)</span>
-          </div>
-          <div class="sos-row">
-            <strong>Current GPS Coordinates:</strong> <span>32.2461° N, 77.1887° E (Simulated)</span>
-          </div>
-          <div class="sos-row">
-            <strong>Local Rescue Partner:</strong> <span>State Disaster Management &amp; Himalayan SAR</span>
+          <span class="badge badge-pine">🛡️ Escrow Protected</span>
+        </div>
+
+        <!-- Description -->
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">About this Expedition</h4>
+          <p id="modalTripDescription" style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.6;"></p>
+        </div>
+
+        <!-- Day-by-Day Itinerary Timeline -->
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Day-by-Day Itinerary</h4>
+          <div class="itinerary-timeline" id="modalItineraryTimeline">
+            <!-- Injected by JS -->
           </div>
         </div>
 
-        <button class="btn btn-primary-earth w-100" id="sosBroadcastBtn">
-          Broadcast Alert to Organiser &amp; Local Authorities
+        <!-- Inclusions Checklist -->
+        <div style="margin-bottom: 1rem;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">What's Included</h4>
+          <div id="modalTripInclusions" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sticky Modal Footer with Pricing & Booking CTA -->
+      <div class="modal-footer" style="justify-content: space-between;">
+        <div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);" id="modalTripPrice">₹0</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary);">
+            Token Lock: <strong id="modalTripToken">₹0</strong> • <span id="modalTripSeatsLeft">0 seats left</span>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="modalTripLockSeatBtn">
+          Lock Seat Now &rarr;
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION CONTAINER -->
-  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-  <!-- FOOTER -->
-  <footer class="main-footer">
-    <div class="footer-container">
-      <div class="footer-col brand-col">
-        <div class="logo-mark">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-svg">
-            <path d="M16 3L3 10L16 17L29 10L16 3Z" fill="var(--color-terracotta)"/>
-            <path d="M7 16L3 18L16 25L29 18L25 16L16 21L7 16Z" fill="var(--color-sage)"/>
-          </svg>
+  <!-- 2. SEAT BOOKING & 10-MIN CONCURRENCY LOCK MODAL -->
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-earth">Step 2: Reserve Seats</span>
+          <h3>Lock Your Seat</h3>
+          <p id="bookingModalTripTitle">Trip Name</p>
         </div>
-        <h4>Chalo Chalein</h4>
-        <p>India's trusted marketplace for youth and millennial group experiential travel. Built with Escrow token locks to keep your adventures safe.</p>
-        <span class="copyright">&copy; 2026 Chalo Chalein Inc. Based in New Delhi &amp; Bengaluru.</span>
+        <button class="modal-close-btn" id="bookingModalClose">&times;</button>
       </div>
 
-      <div class="footer-col">
-        <h5>For Travellers</h5>
-        <ul>
-          <li><a href="#" class="footer-link" data-view="explore">Explore Trips</a></li>
-          <li><a href="#" class="footer-link" data-view="how-it-works">Escrow Guarantee</a></li>
-          <li><a href="#" class="footer-link" data-view="dashboard">ChaloCash Loyalty</a></li>
-          <li><a href="#" class="footer-link" data-view="how-it-works">SOS &amp; Safety</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h5>For Tour Organisers</h5>
-        <ul>
-          <li><a href="#" class="footer-link" id="footerHostTripLink">Host a Batch</a></li>
-          <li><a href="#" class="footer-link" data-view="dashboard">Organiser Console</a></li>
-          <li><a href="#" class="footer-link" data-view="how-it-works">Split Escrow Payouts</a></li>
-          <li><a href="#" class="footer-link" data-view="how-it-works">GST &amp; Verification</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h5>Platform Escrow Standard</h5>
-        <div class="escrow-mini-badge">
-          <span>🛡️ Verified Escrow Partner</span>
-          <small>Razorpay Route / Cashfree Split Escrow compliant</small>
+      <div class="modal-body">
+        
+        <!-- Live Concurrency Lock Banner with Countdown Timer -->
+        <div class="seat-lock-banner">
+          <div>
+            <div style="font-weight: 700; font-size: 0.875rem; color: var(--accent-ochre);">⚡ Seat Concurrency Hold Active</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">Your seat is reserved exclusively for you:</div>
+          </div>
+          <div class="timer-digits" id="bookingHoldTimer">10:00</div>
         </div>
-        <p class="footer-disclaimer">Zero disintermediation risk. Transparent seats concurrency locking.</p>
+
+        <form id="bookingForm" onsubmit="event.preventDefault();">
+          
+          <!-- Seats Counter -->
+          <div class="form-group">
+            <label for="bookingSeatsInput">Number of Seats (Max 6)</label>
+            <input type="number" id="bookingSeatsInput" class="form-control" min="1" max="6" value="1" required>
+            <span class="form-hint">Each attendee receives a verified ticket and roster pass.</span>
+          </div>
+
+          <!-- Attendee Information Container -->
+          <div id="attendeesFormsContainer">
+            <!-- Attendee 1 (Primary) -->
+            <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; background: var(--bg-subtle);">
+              <div style="font-weight: 700; font-size: 0.8125rem; margin-bottom: 0.75rem; color: var(--text-primary);">
+                Attendee 1 (Primary Contact)
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name *</label>
+                  <input type="text" class="form-control attendee-name" placeholder="Aarav Sharma" required>
+                </div>
+                <div class="form-group">
+                  <label>WhatsApp / Phone *</label>
+                  <input type="tel" class="form-control attendee-phone" placeholder="+919876543210" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Email Address</label>
+                  <input type="email" class="form-control attendee-email" placeholder="aarav@gmail.com">
+                </div>
+                <div class="form-group">
+                  <label>Emergency Contact Name *</label>
+                  <input type="text" class="form-control attendee-emerg-name" placeholder="Parent / Guardian" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Emergency Contact Phone *</label>
+                <input type="tel" class="form-control attendee-emerg-phone" placeholder="+919811122233" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Breakdown Summary -->
+          <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.35rem;">
+              <span>Total Expedition Price:</span>
+              <strong id="bookingBreakdownTotal">₹0</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 800; color: var(--accent-primary); margin-bottom: 0.35rem;">
+              <span>Pay Escrow Token Now:</span>
+              <span id="bookingBreakdownToken">₹0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-tertiary);">
+              <span>Balance Due (3 days before start):</span>
+              <span id="bookingBreakdownBalance">₹0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 btn-lg" id="btnConfirmTokenPayment">
+            Pay Token & Confirm Seat Lock
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ORGANISER: HOST NEW TRIP MODAL -->
+  <div class="modal-backdrop" id="createTripModal" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-earth">Organiser Console</span>
+          <h3>Host a New Group Batch</h3>
+          <p>Publish an adventure batch with automated seat locks and escrow safety.</p>
+        </div>
+        <button class="modal-close-btn" id="createTripClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="createTripForm">
+          
+          <div class="form-group">
+            <label for="newTripTitle">Trip Title *</label>
+            <input type="text" id="newTripTitle" class="form-control" placeholder="e.g. Spiti Winter Whiteout: Frozen Waterfalls & Key Monastery" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newTripDest">Destination & Region *</label>
+              <input type="text" id="newTripDest" class="form-control" placeholder="Spiti Valley, Himachal Pradesh" required>
+            </div>
+            <div class="form-group">
+              <label for="newTripCategory">Category / Vibe *</label>
+              <select id="newTripCategory" class="form-control" required>
+                <option value="High Altitude Trek">High Altitude Trek</option>
+                <option value="Backpacking & Culture">Backpacking & Culture</option>
+                <option value="Road Trip">Road Trip</option>
+                <option value="Beach & Chill">Beach & Chill</option>
+                <option value="Weekend Getaway">Weekend Getaway</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newTripDeparture">Departure City</label>
+              <input type="text" id="newTripDeparture" class="form-control" placeholder="Delhi / Chandigarh / Manali">
+            </div>
+            <div class="form-group">
+              <label for="newTripSeats">Total Seats *</label>
+              <input type="number" id="newTripSeats" class="form-control" min="2" max="60" value="16" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newTripStartDate">Start Date *</label>
+              <input type="date" id="newTripStartDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="newTripEndDate">End Date *</label>
+              <input type="date" id="newTripEndDate" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newTripPrice">Price per Person (₹) *</label>
+              <input type="number" id="newTripPrice" class="form-control" min="500" value="14999" required>
+            </div>
+            <div class="form-group">
+              <label for="newTripToken">Token Deposit Amount (₹) *</label>
+              <input type="number" id="newTripToken" class="form-control" min="500" value="1999" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newTripImage">Cover Image URL</label>
+            <input type="url" id="newTripImage" class="form-control" placeholder="https://images.unsplash.com/photo-...">
+            <span class="form-hint">Leave blank to use a curated soothing nature photo.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="newTripInclusions">Inclusions (Separate by commas or lines)</label>
+            <input type="text" id="newTripInclusions" class="form-control" placeholder="4x4 Scorpio, Heated Homestays, All Meals, Oxygen Cylinder, Permits">
+          </div>
+
+          <div class="form-group">
+            <label for="newTripDescription">Trip Description & Highlights *</label>
+            <textarea id="newTripDescription" class="form-control" rows="3" placeholder="Describe the journey vibe, weather, vehicle type, and experience..." required></textarea>
+          </div>
+
+          <!-- Dynamic Itinerary Days Builder -->
+          <div style="margin-top: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4 style="font-size: 0.95rem; font-weight: 700;">Day-by-Day Itinerary Plan</h4>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddItineraryDay">+ Add Day</button>
+            </div>
+            <div id="itineraryDaysBuilderList" style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <!-- Default Day 1 & Day 2 populated by JS -->
+            </div>
+          </div>
+
+          <div class="modal-footer" style="padding: 1.25rem 0 0; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-secondary" id="btnCancelCreateTrip">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save & Publish Batch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ORGANISER: PASSENGER ROSTER MODAL -->
+  <div class="modal-backdrop" id="rosterModal" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-earth">Organiser Roster</span>
+          <h3 id="rosterModalTitle">Passenger Roster</h3>
+          <p id="rosterModalSub">Confirmed & Token-Paid Travelers</p>
+        </div>
+        <button class="modal-close-btn" id="rosterModalClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm" id="btnCopyWhatsAppNumbers">
+            📋 Copy Numbers for WhatsApp Group
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btnExportRosterCsv">
+            📥 Download Roster (CSV)
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Passenger Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Emergency Contact</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody">
+              <!-- Dynamically populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. DIGITAL BOARDING PASS / TICKET MODAL -->
+  <div class="modal-backdrop" id="ticketModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-pine">Verified Ticket</span>
+          <h3>Digital Boarding Pass</h3>
+        </div>
+        <button class="modal-close-btn" id="ticketModalClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="ticket-card" id="ticketModalContent">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. USER AUTH MODAL (LOGIN / SIGN UP / DEMO) -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="authModalHeaderTitle">Welcome to Chalo Chalein</h3>
+          <p>Sign in to access your bookings and trips</p>
+        </div>
+        <button class="modal-close-btn" id="authModalClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- 1-Click Fast Demo Logins -->
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); margin-bottom: 0.5rem; text-transform: uppercase;">
+            Quick 1-Click Demo Access
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDemoTraveller">
+              ⚡ Demo Traveller (Aarav)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDemoOrganiser">
+              ⚡ Demo Organiser (Himalayan Nomads)
+            </button>
+          </div>
+        </div>
+
+        <!-- Auth Tabs: Login vs Register -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+          <button class="btn btn-sm btn-primary" id="btnTabLogin">Sign In</button>
+          <button class="btn btn-sm btn-outline" id="btnTabRegister">Create Account</button>
+        </div>
+
+        <form id="authForm">
+          
+          <!-- Full Name (Register only) -->
+          <div class="form-group" id="groupAuthFullName" style="display: none;">
+            <label for="authFullName">Full Name *</label>
+            <input type="text" id="authFullName" class="form-control" placeholder="Aarav Sharma">
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="authEmail">Email Address *</label>
+            <input type="email" id="authEmail" class="form-control" placeholder="name@domain.com" required>
+          </div>
+
+          <!-- Phone (Register only) -->
+          <div class="form-group" id="groupAuthPhone" style="display: none;">
+            <label for="authPhone">WhatsApp / Mobile Number</label>
+            <input type="tel" id="authPhone" class="form-control" placeholder="+919876543210">
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="authPassword">Password *</label>
+            <input type="password" id="authPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 btn-lg" id="btnAuthSubmit" style="margin-top: 1rem;">
+            Sign In to Chalo Chalein
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. ORGANISER KYC / GSTIN MODAL -->
+  <div class="modal-backdrop" id="kycModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-earth">Host Verification</span>
+          <h3>Apply for Verified Host Status</h3>
+          <p>Gain trusted checkmark and activate automated escrow payouts</p>
+        </div>
+        <button class="modal-close-btn" id="kycModalClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="kycForm">
+          <div class="form-group">
+            <label for="kycBusinessName">Business / Community Name *</label>
+            <input type="text" id="kycBusinessName" class="form-control" placeholder="Himalayan Nomads LLP" required>
+          </div>
+
+          <div class="form-group">
+            <label for="kycInstagram">Instagram Handle</label>
+            <input type="text" id="kycInstagram" class="form-control" placeholder="@himalayan_nomads">
+          </div>
+
+          <div class="form-group">
+            <label for="kycGstin">GSTIN / Govt Registration ID *</label>
+            <input type="text" id="kycGstin" class="form-control" placeholder="07AAAAA0000A1Z5" required>
+            <span class="form-hint">Standard 15-character GST format for tour operators.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100" style="margin-top: 1rem;">
+            Submit for Admin Verification
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. EMERGENCY SOS MODAL -->
+  <div class="modal-backdrop" id="sosModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge badge-danger">24/7 Safety Dispatch</span>
+          <h3>Emergency SOS Assistance</h3>
+        </div>
+        <button class="modal-close-btn" id="sosModalClose">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: var(--accent-danger-subtle); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--accent-danger);">
+          <div style="font-weight: 700; color: var(--accent-danger); font-size: 0.95rem; margin-bottom: 0.25rem;">
+            🚨 Immediate Assistance Protocol Active
+          </div>
+          <div style="font-size: 0.8125rem; color: var(--text-secondary);">
+            Emergency coordinates and trip details are linked to your live booking.
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.875rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+            <span>Chalo Chalein Emergency Helpline:</span>
+            <strong>+91 1800-CHALO-SAFE</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+            <span>National Emergency Number:</span>
+            <strong>112 (Police, Fire, Ambulance)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+            <span>State Disaster & SAR:</span>
+            <strong>1070 / 1077 (Himalayan SAR)</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-danger w-100 btn-lg" id="btnBroadcastSos">
+          Broadcast Alert to Trip Organiser & Local SAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SITE FOOTER -->
+  <footer class="site-footer">
+    <div class="app-wrapper">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom: 0.75rem;">
+            <div class="brand-mark">CC</div>
+            <span class="brand-title">Chalo Chalein</span>
+          </div>
+          <p style="line-height: 1.6; max-width: 320px;">
+            India's dedicated marketplace for youth and millennial group experiential travel. Protected by escrow token locks.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>For Travellers</h4>
+          <ul class="footer-links">
+            <li><a href="#" class="footer-nav" data-view="explore">Explore Batches</a></li>
+            <li><a href="#" class="footer-nav" data-view="how-it-works">100% Escrow Protection</a></li>
+            <li><a href="#" class="footer-nav" data-view="dashboard">ChaloCash Loyalty</a></li>
+            <li><a href="#" class="footer-nav" data-view="how-it-works">Emergency SOS Shield</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>For Organisers</h4>
+          <ul class="footer-links">
+            <li><a href="#" id="footerHostBatchLink">Host a Batch</a></li>
+            <li><a href="#" class="footer-nav" data-view="dashboard">Organiser Console</a></li>
+            <li><a href="#" class="footer-nav" data-view="how-it-works">Automated Delayed Payouts</a></li>
+            <li><a href="#" class="footer-nav" data-view="how-it-works">GST & Verification</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Security Standard</h4>
+          <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div style="font-weight: 700; color: var(--accent-pine); margin-bottom: 0.25rem;">
+              🛡️ Split Escrow Compliant
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.4;">
+              Zero disintermediation risk. Seat holds locked via atomic concurrency constraints.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Chalo Chalein Inc. Built with love in New Delhi & Bengaluru.</div>
+        <div style="display: flex; gap: 1rem;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Escrow Terms</a>
+          <a href="#">Cancellation Policy</a>
+        </div>
       </div>
     </div>
   </footer>
 
+  <!-- JAVASCRIPT LOGIC & AGENT WIDGET -->
   <script src="app.js"></script>
   <script src="agent-widget.js"></script>
 </body>
