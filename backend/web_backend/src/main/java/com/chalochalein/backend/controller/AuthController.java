@@ -1,16 +1,23 @@
 package com.chalochalein.backend.controller;
 
 import com.chalochalein.backend.user.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -37,7 +44,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserProfileDto> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<UserProfileDto> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         if (request.email() == null || request.password() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required");
         }
@@ -49,34 +56,29 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
-        UserProfileDto dto = new UserProfileDto(
+        AppUserDetails userDetails = AppUserDetails.from(user);
+        Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        HttpSession session = httpRequest.getSession(true);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+
+        return ResponseEntity.ok(new UserProfileDto(
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getPhone(),
                 user.getRoles()
-        );
-        return ResponseEntity.ok(dto);
+        ));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserProfileDto> me(
-            @AuthenticationPrincipal AppUserDetails userDetails,
-            @RequestHeader(value = "X-User-Id", required = false) String headerUserId
-    ) {
-        UUID uid = null;
-        if (userDetails != null && userDetails.getId() != null) {
-            uid = userDetails.getId();
-        } else if (headerUserId != null && !headerUserId.isBlank()) {
-            try {
-                uid = UUID.fromString(headerUserId.trim());
-            } catch (IllegalArgumentException ignored) {}
-        }
-
-        if (uid == null) {
+    public ResponseEntity<UserProfileDto> me(@AuthenticationPrincipal AppUserDetails userDetails) {
+        if (userDetails == null || userDetails.getId() == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated");
         }
 
+        UUID uid = userDetails.getId();
         User user = userRepository.findById(uid)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
@@ -90,7 +92,12 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, String>> logout() {
+    public ResponseEntity<Map<String, String>> logout(HttpServletRequest httpRequest) {
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        SecurityContextHolder.clearContext();
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 }

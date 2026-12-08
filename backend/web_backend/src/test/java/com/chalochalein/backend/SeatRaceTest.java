@@ -32,9 +32,9 @@ class SeatRaceTest {
         String slug = "race-" + UUID.randomUUID();
         jdbc.sql("""
                 INSERT INTO trips (slug, organizer_id, title, destination, category, description, start_date, end_date,
-                                   total_seats, price_paise, token_paise, status)
+                                   total_seats, price_paise, status)
                 VALUES (:slug, :org, 'Race', 'Nowhere', 'Weekend Getaway', 'test', current_date + 30, current_date + 32,
-                        1, 500000, 100000, 'PUBLISHED')""")
+                        1, 500000, 'PUBLISHED')""")
                 .param("slug", slug).param("org", org).update();
 
         int buyers = 50;
@@ -55,7 +55,7 @@ class SeatRaceTest {
             futures.add(pool.submit(() -> {
                 gate.await();
                 try {
-                    bookings.hold(uid, UUID.randomUUID().toString(), new BookingService.HoldRequest(slug, 1, List.of(a)));
+                    bookings.book(uid, UUID.randomUUID().toString(), new BookingService.BookingRequest(slug, 1, List.of(a)));
                     won.incrementAndGet();
                 } catch (ResponseStatusException e) {
                     if (e.getStatusCode().value() == 409) lost.incrementAndGet();
@@ -69,7 +69,7 @@ class SeatRaceTest {
 
         assertEquals(1, won.get());
         assertEquals(buyers - 1, lost.get());
-        Integer held = jdbc.sql("SELECT seats_held FROM trips WHERE slug = :s").param("s", slug).query(Integer.class).single();
+        Integer held = jdbc.sql("SELECT seats_booked FROM trips WHERE slug = :s").param("s", slug).query(Integer.class).single();
         assertEquals(1, held);
     }
 

@@ -48,14 +48,21 @@ const ChaloAPI = {
     }
   },
 
-  getHeaders(userId) {
-    const headers = {
+  getHeaders() {
+    return {
       "Content-Type": "application/json"
     };
-    if (userId) {
-      headers["X-User-Id"] = userId;
-    }
-    return headers;
+  },
+
+  fetchWithAuth(url, options = {}) {
+    return fetch(url, {
+      ...options,
+      credentials: "include",
+      headers: {
+        ...this.getHeaders(),
+        ...(options.headers || {})
+      }
+    });
   },
 
   // Trips Endpoints
@@ -69,7 +76,7 @@ const ChaloAPI = {
       if (filters.sort) params.set("sort", filters.sort);
       params.set("size", "24");
 
-      const res = await fetch(`${this.webBaseUrl}/api/trips?${params.toString()}`);
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to fetch trips");
       const data = await res.json();
       return data.items || data;
@@ -82,7 +89,7 @@ const ChaloAPI = {
   async getTripDetail(slug) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/trips/${slug}`);
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips/${slug}`);
       if (!res.ok) throw new Error("Failed to fetch trip detail");
       return await res.json();
     } catch (e) {
@@ -91,12 +98,11 @@ const ChaloAPI = {
     }
   },
 
-  async createTrip(userId, tripRequest) {
+  async createTrip(tripRequest) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/trips`, {
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips`, {
         method: "POST",
-        headers: this.getHeaders(userId),
         body: JSON.stringify(tripRequest)
       });
       if (!res.ok) throw new Error("Create trip failed: " + res.status);
@@ -107,12 +113,10 @@ const ChaloAPI = {
     }
   },
 
-  async getMyTrips(userId) {
+  async getMyTrips() {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/trips/mine`, {
-        headers: this.getHeaders(userId)
-      });
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips/mine`);
       if (!res.ok) throw new Error("Fetch own trips failed");
       return await res.json();
     } catch (e) {
@@ -121,12 +125,11 @@ const ChaloAPI = {
     }
   },
 
-  async submitTrip(userId, tripId) {
+  async submitTrip(tripId) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/trips/${tripId}/submit`, {
-        method: "POST",
-        headers: this.getHeaders(userId)
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips/${tripId}/submit`, {
+        method: "POST"
       });
       return res.ok;
     } catch (e) {
@@ -134,12 +137,10 @@ const ChaloAPI = {
     }
   },
 
-  async getRoster(userId, tripId) {
+  async getRoster(tripId) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/trips/${tripId}/roster`, {
-        headers: this.getHeaders(userId)
-      });
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/trips/${tripId}/roster`);
       if (!res.ok) throw new Error("Fetch roster failed");
       return await res.json();
     } catch (e) {
@@ -148,32 +149,29 @@ const ChaloAPI = {
   },
 
   // Bookings Endpoints
-  async createBookingHold(userId, holdRequest) {
+  async createBooking(bookingRequest) {
     if (!this.isOnline) return null;
     try {
-      const idempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "CC-HOLD-" + Date.now();
-      const res = await fetch(`${this.webBaseUrl}/api/bookings/hold`, {
+      const idempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "CC-BOOK-" + Date.now();
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/bookings`, {
         method: "POST",
         headers: {
-          ...this.getHeaders(userId),
           "Idempotency-Key": idempotencyKey
         },
-        body: JSON.stringify(holdRequest)
+        body: JSON.stringify(bookingRequest)
       });
-      if (!res.ok) throw new Error("Booking hold failed: " + res.status);
+      if (!res.ok) throw new Error("Booking failed: " + res.status);
       return await res.json();
     } catch (e) {
-      console.warn("[API] createBookingHold failed:", e);
+      console.warn("[API] createBooking failed:", e);
       return null;
     }
   },
 
-  async getMyBookings(userId) {
+  async getMyBookings() {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/bookings/mine`, {
-        headers: this.getHeaders(userId)
-      });
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/bookings/mine`);
       if (!res.ok) throw new Error("Fetch bookings failed");
       return await res.json();
     } catch (e) {
@@ -181,12 +179,11 @@ const ChaloAPI = {
     }
   },
 
-  async releaseHold(userId, ref) {
+  async cancelBooking(ref) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/bookings/${ref}/release`, {
-        method: "POST",
-        headers: this.getHeaders(userId)
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/bookings/${ref}/cancel`, {
+        method: "POST"
       });
       return res.ok;
     } catch (e) {
@@ -198,9 +195,8 @@ const ChaloAPI = {
   async register(data) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/auth/register`, {
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/auth/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
       return res.ok ? await res.json() : null;
@@ -212,9 +208,8 @@ const ChaloAPI = {
   async login(email, password) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/auth/login`, {
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/auth/login`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
       });
       return res.ok ? await res.json() : null;
@@ -223,12 +218,11 @@ const ChaloAPI = {
     }
   },
 
-  async applyOrganizer(userId, data) {
+  async applyOrganizer(data) {
     if (!this.isOnline) return null;
     try {
-      const res = await fetch(`${this.webBaseUrl}/api/organizer/apply`, {
+      const res = await this.fetchWithAuth(`${this.webBaseUrl}/api/organizer/apply`, {
         method: "POST",
-        headers: this.getHeaders(userId),
         body: JSON.stringify(data)
       });
       return res.ok;
@@ -255,10 +249,8 @@ const INITIAL_TRIPS = [
     days: 8,
     totalSeats: 14,
     seatsLeft: 4,
-    seatsHeld: 1,
     seatsBooked: 9,
     priceInr: 18999,
-    tokenInr: 1999,
     status: "PUBLISHED",
     organizer: "Himalayan Nomads",
     organizerRating: 4.9,
@@ -292,10 +284,8 @@ const INITIAL_TRIPS = [
     days: 6,
     totalSeats: 16,
     seatsLeft: 7,
-    seatsHeld: 0,
     seatsBooked: 9,
     priceInr: 12499,
-    tokenInr: 1499,
     status: "PUBLISHED",
     organizer: "East Explorers",
     organizerRating: 4.8,
@@ -329,10 +319,8 @@ const INITIAL_TRIPS = [
     days: 5,
     totalSeats: 18,
     seatsLeft: 2,
-    seatsHeld: 1,
     seatsBooked: 15,
     priceInr: 6999,
-    tokenInr: 999,
     status: "PUBLISHED",
     organizer: "WanderOn Community",
     organizerRating: 4.9,
@@ -366,10 +354,8 @@ const INITIAL_TRIPS = [
     days: 6,
     totalSeats: 12,
     seatsLeft: 5,
-    seatsHeld: 0,
     seatsBooked: 7,
     priceInr: 14500,
-    tokenInr: 1500,
     status: "PUBLISHED",
     organizer: "Coastal Nomads",
     organizerRating: 4.8,
@@ -403,10 +389,8 @@ const INITIAL_TRIPS = [
     days: 9,
     totalSeats: 10,
     seatsLeft: 3,
-    seatsHeld: 0,
     seatsBooked: 7,
     priceInr: 34999,
-    tokenInr: 3999,
     status: "PUBLISHED",
     organizer: "Himalayan Nomads",
     organizerRating: 4.9,
@@ -443,7 +427,6 @@ const INITIAL_TRIPS = [
     seatsHeld: 0,
     seatsBooked: 12,
     priceInr: 8499,
-    tokenInr: 999,
     status: "PUBLISHED",
     organizer: "Desert Drifters",
     organizerRating: 4.7,
@@ -539,9 +522,7 @@ const State = {
           startDate: "2026-12-05",
           seats: 1,
           totalInr: 18999,
-          tokenInr: 1999,
-          balanceInr: 17000,
-          status: "TOKEN_PAID",
+          status: "CONFIRMED",
           createdDate: "2026-11-16",
           attendees: [
             {
@@ -886,7 +867,6 @@ const UI = {
 
     grid.innerHTML = list.map(trip => {
       const price = trip.priceInr || (trip.price_paise ? trip.price_paise / 100 : 0);
-      const token = trip.tokenInr || (trip.token_paise ? trip.token_paise / 100 : 0);
       const seats = trip.seatsLeft ?? trip.seats_left ?? (trip.totalSeats - (trip.seatsBooked || 0));
       const urgent = seats <= 4;
       const image = trip.coverImageUrl || trip.cover_image_url || trip.image ||
@@ -927,7 +907,7 @@ const UI = {
                 <span class="price-main">₹${price.toLocaleString("en-IN")}</span>
                 <span class="price-sub">per traveller</span>
               </div>
-              <span class="token-lock-pill">Lock for ₹${token.toLocaleString("en-IN")}</span>
+              <span class="token-lock-pill">Book now — ₹${price.toLocaleString("en-IN")}</span>
             </div>
           </div>
         </article>
@@ -969,8 +949,8 @@ const UI = {
 
     let escrowTotal = 0;
     bookings.forEach(b => {
-      if (b.status === "TOKEN_PAID" || b.status === "CONFIRMED") {
-        escrowTotal += (b.tokenInr || 1500) * (b.seats || 1);
+      if (b.status === "CONFIRMED") {
+        escrowTotal += (b.totalInr || 15000) * (b.seats || 1);
       }
     });
 
@@ -984,7 +964,7 @@ const UI = {
         <div class="empty-state">
           <div class="empty-icon">🎒</div>
           <h3>No booked expeditions yet</h3>
-          <p>Discover upcoming community batches and lock your seat with an escrow token.</p>
+          <p>Discover upcoming community batches and book your seat with full payment.</p>
           <button class="btn btn-primary" onclick="UI.switchView('explore')">Browse All Trips</button>
         </div>
       `;
@@ -992,15 +972,11 @@ const UI = {
     }
 
     bookingsListEl.innerHTML = bookings.map(b => {
-      const isPending = b.status === "PENDING_PAYMENT";
-      const isTokenPaid = b.status === "TOKEN_PAID";
       const isConfirmed = b.status === "CONFIRMED";
 
       const statusBadge = isConfirmed
         ? '<span class="badge badge-pine">✅ Confirmed</span>'
-        : isTokenPaid
-        ? '<span class="badge badge-earth">🛡️ Token Locked (Escrow Safe)</span>'
-        : '<span class="badge badge-ochre">⏳ Pending Payment</span>';
+        : '<span class="badge badge-ochre">⏳ Pending</span>';
 
       return `
         <div class="booking-item-card">
@@ -1020,8 +996,6 @@ const UI = {
             <div class="booking-financials">
               <span>Seats: <strong>${b.seats || 1}</strong></span>
               <span>Total: <strong>₹${(b.totalInr || 14999).toLocaleString("en-IN")}</strong></span>
-              <span>Escrow Token: <strong>₹${(b.tokenInr || 1999).toLocaleString("en-IN")}</strong></span>
-              <span>Balance: <strong>₹${(b.balanceInr || 13000).toLocaleString("en-IN")}</strong></span>
             </div>
           </div>
 
@@ -1029,11 +1003,6 @@ const UI = {
             <button class="btn btn-secondary btn-sm" onclick="Modals.openTicketModal('${b.bookingRef}')">
               🎟️ Boarding Pass
             </button>
-            ${isTokenPaid ? `
-              <button class="btn btn-primary btn-sm" onclick="Modals.payBalance('${b.bookingRef}')">
-                Pay Remaining ₹${(b.balanceInr || 13000).toLocaleString("en-IN")}
-              </button>
-            ` : ''}
             <button class="btn btn-danger btn-sm" onclick="Modals.openSosModal('${b.bookingRef}')">
               🚨 SOS
             </button>
@@ -1056,7 +1025,7 @@ const UI = {
     trips.forEach(t => {
       const booked = t.seatsBooked || (t.totalSeats - (t.seatsLeft || 0));
       totalBookedSeats += Math.max(0, booked);
-      totalPendingEscrow += Math.max(0, booked) * (t.tokenInr || 1500);
+      totalPendingEscrow += Math.max(0, booked) * (t.priceInr || 15000);
     });
 
     if (statBatches) statBatches.textContent = trips.length;
@@ -1356,7 +1325,6 @@ const Modals = {
     const ratingEl = document.getElementById("modalTripOrgRating");
     const descEl = document.getElementById("modalTripDescription");
     const priceEl = document.getElementById("modalTripPrice");
-    const tokenEl = document.getElementById("modalTripToken");
     const seatsEl = document.getElementById("modalTripSeatsLeft");
     const timelineEl = document.getElementById("modalItineraryTimeline");
     const inclusionsEl = document.getElementById("modalTripInclusions");
@@ -1369,7 +1337,6 @@ const Modals = {
     if (ratingEl) ratingEl.textContent = `⭐ ${trip.organizerRating || 4.9} (${trip.organizerReviews || 40}+ Verified Reviews)`;
     if (descEl) descEl.textContent = trip.description;
     if (priceEl) priceEl.textContent = `₹${(trip.priceInr || 14999).toLocaleString("en-IN")}`;
-    if (tokenEl) tokenEl.textContent = `₹${(trip.tokenInr || 1999).toLocaleString("en-IN")}`;
     if (seatsEl) seatsEl.textContent = `${trip.seatsLeft || 4} seats left`;
 
     // Render Itinerary Timeline
@@ -1408,7 +1375,7 @@ const Modals = {
 
     const titleEl = document.getElementById("bookingModalTripTitle");
     if (titleEl) {
-      titleEl.textContent = `${trip.title} (₹${(trip.tokenInr || 1999).toLocaleString("en-IN")} token per seat)`;
+      titleEl.textContent = `${trip.title} (₹${(trip.priceInr || 14999).toLocaleString("en-IN")} per seat)`;
     }
 
     const seatsInput = document.getElementById("bookingSeatsInput");
@@ -1416,33 +1383,7 @@ const Modals = {
 
     this.renderAttendeeForms(1);
     this.updateBookingBreakdown(1);
-
-    // Start 10-minute concurrency hold timer
-    this.startHoldTimer();
     this.open("bookingModal");
-  },
-
-  startHoldTimer() {
-    if (State.activeHoldTimerId) clearInterval(State.activeHoldTimerId);
-    State.holdTimeRemainingSeconds = 600; // 10 minutes
-
-    const timerEl = document.getElementById("bookingHoldTimer");
-    const tick = () => {
-      const m = Math.floor(State.holdTimeRemainingSeconds / 60);
-      const s = State.holdTimeRemainingSeconds % 60;
-      if (timerEl) {
-        timerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-      }
-      if (State.holdTimeRemainingSeconds <= 0) {
-        clearInterval(State.activeHoldTimerId);
-        showToast("⚠️ Seat hold expired. Please retry to reserve your seat.", "error");
-        Modals.close("bookingModal");
-      }
-      State.holdTimeRemainingSeconds--;
-    };
-
-    tick();
-    State.activeHoldTimerId = setInterval(tick, 1000);
   },
 
   renderAttendeeForms(seatsCount) {
@@ -1492,22 +1433,14 @@ const Modals = {
     if (!trip) return;
 
     const price = trip.priceInr || 14999;
-    const token = trip.tokenInr || 1999;
-
     const total = price * seatsCount;
-    const tokenTotal = token * seatsCount;
-    const balance = total - tokenTotal;
 
     const totalEl = document.getElementById("bookingBreakdownTotal");
-    const tokenEl = document.getElementById("bookingBreakdownToken");
-    const balEl = document.getElementById("bookingBreakdownBalance");
 
-    if (totalEl) totalEl.textContent = `₹${total.toLocaleString("en-IN")}`;
-    if (tokenEl) tokenEl.textContent = `₹${tokenTotal.toLocaleString("en-IN")}`;
-    if (balEl) balEl.textContent = `₹${balance.toLocaleString("en-IN")}`;
+    if (totalEl) totalEl.textContent = `₹${total.toLocaleString("en-IN")} total`;
   },
 
-  async confirmBookingHold() {
+  async confirmBooking() {
     const trip = State.selectedTripForBooking;
     if (!trip) return;
 
@@ -1532,7 +1465,6 @@ const Modals = {
     }
 
     const bookingRef = "CC" + Math.random().toString(36).substring(2, 10).toUpperCase();
-    const tokenPerSeat = trip.tokenInr || 1999;
     const pricePerSeat = trip.priceInr || 14999;
 
     const newBooking = {
@@ -1543,16 +1475,14 @@ const Modals = {
       startDate: trip.startDate,
       seats,
       totalInr: pricePerSeat * seats,
-      tokenInr: tokenPerSeat * seats,
-      balanceInr: (pricePerSeat - tokenPerSeat) * seats,
-      status: "TOKEN_PAID",
+      status: "CONFIRMED",
       createdDate: new Date().toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }),
       attendees
     };
 
-    // Attempt live backend hold if online
+    // Attempt live backend booking if online
     if (ChaloAPI.isOnline) {
-      await ChaloAPI.createBookingHold(State.currentUser.id, {
+      await ChaloAPI.createBooking({
         tripSlug: trip.slug,
         seats,
         attendees
@@ -1567,14 +1497,11 @@ const Modals = {
     State.bookings.unshift(newBooking);
     State.saveBookings();
 
-    // Clear timer
-    if (State.activeHoldTimerId) clearInterval(State.activeHoldTimerId);
-
     Modals.close("bookingModal");
     UI.renderTrips();
     UI.renderDashboard();
 
-    showToast(`🎉 Seat locked! Reference: ${bookingRef}`, "success");
+    showToast(`🎉 Booking confirmed! Reference: ${bookingRef}`, "success");
     Modals.openTicketModal(bookingRef);
   },
 
@@ -1626,8 +1553,8 @@ const Modals = {
           <div style="font-weight: 700;">${booking.seats} Passenger(s)</div>
         </div>
         <div>
-          <span style="color: var(--text-tertiary);">Token Escrow Held:</span>
-          <div style="font-weight: 700; color: var(--accent-success);">₹${booking.tokenInr?.toLocaleString("en-IN")}</div>
+          <span style="color: var(--text-tertiary);">Total Paid:</span>
+          <div style="font-weight: 700; color: var(--accent-success);">₹${booking.totalInr?.toLocaleString("en-IN")}</div>
         </div>
       </div>
 
@@ -1637,17 +1564,6 @@ const Modals = {
     `;
 
     this.open("ticketModal");
-  },
-
-  payBalance(bookingRef) {
-    const booking = State.bookings.find(b => b.bookingRef === bookingRef);
-    if (!booking) return;
-
-    booking.status = "CONFIRMED";
-    booking.balanceInr = 0;
-    State.saveBookings();
-    UI.renderDashboard();
-    showToast(`Remaining balance paid! Booking ${bookingRef} is fully confirmed.`, "success");
   },
 
   // 4. Organiser Create Trip Modal
@@ -1702,7 +1618,6 @@ const Modals = {
     const startDate = document.getElementById("newTripStartDate").value;
     const endDate = document.getElementById("newTripEndDate").value;
     const priceInr = parseInt(document.getElementById("newTripPrice").value, 10) || 14999;
-    const tokenInr = parseInt(document.getElementById("newTripToken").value, 10) || 1999;
     const coverImageUrl = document.getElementById("newTripImage").value.trim() ||
       "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80";
     const inclusionsText = document.getElementById("newTripInclusions").value.trim();
@@ -1736,13 +1651,12 @@ const Modals = {
       departureCity,
       totalSeats,
       seatsLeft: totalSeats,
-      seatsHeld: 0,
       seatsBooked: 0,
       startDate,
       endDate,
       days: 5,
       priceInr,
-      tokenInr,
+      tripUrl: `https://chalochalein.com/trips/${slug}`,
       coverImageUrl,
       inclusions,
       description,
@@ -1755,7 +1669,7 @@ const Modals = {
 
     // Post to live backend if connected
     if (ChaloAPI.isOnline) {
-      await ChaloAPI.createTrip(State.currentUser.id, {
+      await ChaloAPI.createTrip({
         title,
         destination,
         category,
@@ -1767,7 +1681,6 @@ const Modals = {
         endDate,
         totalSeats,
         priceInr,
-        tokenInr,
         itinerary
       });
     }

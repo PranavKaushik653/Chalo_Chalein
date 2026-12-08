@@ -34,13 +34,13 @@ public class TripService {
     private final JdbcClient jdbc;
     private final AuditService audit;
 
-    //records (no separate dto class)
+    //records
 
     public record ItineraryItem(
             @Min(1) @Max(60) int dayNumber,
-            @NotBlank @Size(max=150) String title,
-            @NotBlank @Size(max=2000) String details
-    ){}
+            @NotBlank @Size(max = 150) String title,
+            @NotBlank @Size(max = 2000) String details
+    ) {}
 
     public record TripRequest(
             @NotBlank @Size(max = 200) String title,
@@ -54,28 +54,27 @@ public class TripService {
             @NotNull LocalDate endDate,
             @Min(1) @Max(200) int totalSeats,
             @Min(1) @Max(1_000_000) int priceInr,
-            @Min(1) @Max(1_000_000) int tokenInr,
             @Size(max = 30) List<@Valid ItineraryItem> itinerary
-    ){}
+    ) {}
 
     public record TripCard(String slug, String title, String destination, String category, LocalDate startDate,
-                           int days, long priceInr, long tokenInr, int seatsLeft, String organizer, String coverImageUrl) {}
+                           int days, long priceInr, int seatsLeft, String organizer, String coverImageUrl) {}
     public record TripPage(List<TripCard> items, int page, int size, long total) {}
 
     public record TripDetail(String slug, String title, String destination, String category, String departureCity,
                              String description, String coverImageUrl, List<String> inclusions, LocalDate startDate,
-                             LocalDate endDate, int days, long priceInr, long tokenInr, int seatsLeft, int totalSeats,
+                             LocalDate endDate, int days, long priceInr, int seatsLeft, int totalSeats,
                              String organizer, double organizerRating, long organizerReviews,
                              List<ItineraryItem> itinerary) {
         TripDetail withItinerary(List<ItineraryItem> it) {
             return new TripDetail(slug, title, destination, category, departureCity, description, coverImageUrl,
-                    inclusions, startDate, endDate, days, priceInr, tokenInr, seatsLeft, totalSeats, organizer,
+                    inclusions, startDate, endDate, days, priceInr, seatsLeft, totalSeats, organizer,
                     organizerRating, organizerReviews, it);
         }
     }
 
     public record OwnTrip(UUID id, String slug, String title, String destination, LocalDate startDate, String status,
-                          int totalSeats, int seatsHeld, int seatsBooked, long priceInr) {}
+                          int totalSeats, int seatsBooked, long priceInr) {}
     public record PendingTrip(UUID id, String slug, String title, String organizer, String destination,
                               LocalDate startDate, String description, List<String> inclusions) {}
     public record RosterRow(String bookingRef, String status, String fullName, String phone, String email,
@@ -86,20 +85,32 @@ public class TripService {
     //public browsing
 
     @Transactional(readOnly = true)
-    public TripPage search (String q, String category, Integer maxPriceInr, LocalDate from , LocalDate to,
-                            String sort, int page, int size){
+    public TripPage search(String q, String category, Integer maxPriceInr, LocalDate from, LocalDate to,
+                           String sort, int page, int size) {
         int pg = Math.max(0, page);
-        int sz = Math.min (Math.max(1,size),24);
+        int sz = Math.min(Math.max(1, size), 24);
         StringBuilder where = new StringBuilder(PUBLIC_FROM);
-        Map<String, Object> p =  new HashMap<>();
-        if(q!=null & !q.isBlank()){
+        Map<String, Object> p = new HashMap<>();
+        if (q != null & !q.isBlank()) {
             where.append(" AND (lower(t.title) LIKE :q ESCAPE '\\' OR lower(t.destination) LIKE :q ESCAPE '\\')");
             p.put("q", like(q));
         }
-        if (category != null && CATEGORIES.contains(category)) { where.append(" AND t.category = :cat"); p.put("cat", category); }
-        if (maxPriceInr != null && maxPriceInr > 0) { where.append(" AND t.price_paise <= :max"); p.put("max", maxPriceInr * 100L); }
-        if (from != null) { where.append(" AND t.start_date >= :from"); p.put("from", from); }
-        if (to != null) { where.append(" AND t.start_date <= :to"); p.put("to", to); }
+        if (category != null && CATEGORIES.contains(category)) {
+            where.append(" AND t.category = :cat");
+            p.put("cat", category);
+        }
+        if (maxPriceInr != null && maxPriceInr > 0) {
+            where.append(" AND t.price_paise <= :max");
+            p.put("max", maxPriceInr * 100L);
+        }
+        if (from != null) {
+            where.append(" AND t.start_date >= :from");
+            p.put("from", from);
+        }
+        if (to != null) {
+            where.append(" AND t.start_date <= :to");
+            p.put("to", to);
+        }
 
         String order = switch (sort == null ? "" : sort) {
             case "price_asc" -> "t.price_paise ASC, t.id";
@@ -110,12 +121,12 @@ public class TripService {
         long total = jdbc.sql("SELECT count(*) " + where).params(p).query(Long.class).single();
         List<TripCard> items = jdbc.sql("""
                 SELECT t.slug, t.title, t.destination, t.category, t.start_date, t.duration_days, t.price_paise,
-                       t.token_paise, (t.total_seats - t.seats_held - t.seats_booked) AS seats_left,
+                       (t.total_seats - t.seats_booked) AS seats_left,
                        o.business_name, t.cover_image_url """ + where + " ORDER BY " + order + " LIMIT :lim OFFSET :off")
                 .params(p).param("lim", sz).param("off", pg * sz)
                 .query((rs, i) -> new TripCard(rs.getString("slug"), rs.getString("title"), rs.getString("destination"),
                         rs.getString("category"), rs.getObject("start_date", LocalDate.class), rs.getInt("duration_days"),
-                        rs.getLong("price_paise") / 100, rs.getLong("token_paise") / 100, rs.getInt("seats_left"),
+                        rs.getLong("price_paise") / 100, rs.getInt("seats_left"),
                         rs.getString("business_name"), rs.getString("cover_image_url")))
                 .list();
         return new TripPage(items, pg, sz, total);
@@ -125,8 +136,8 @@ public class TripService {
     public TripDetail detail(String slug) {
         TripDetail base = jdbc.sql("""
                 SELECT t.slug, t.title, t.destination, t.category, t.departure_city, t.description, t.cover_image_url,
-                       t.inclusions, t.start_date, t.end_date, t.duration_days, t.price_paise, t.token_paise,
-                       (t.total_seats - t.seats_held - t.seats_booked) AS seats_left, t.total_seats,
+                       t.inclusions, t.start_date, t.end_date, t.duration_days, t.price_paise,
+                       (t.total_seats - t.seats_booked) AS seats_left, t.total_seats,
                        o.business_name, s.avg_rating, s.review_count
                 """ + PUBLIC_FROM.replace("FROM trips t JOIN organizer_profiles o ON o.user_id = t.organizer_id",
                         "FROM trips t JOIN organizer_profiles o ON o.user_id = t.organizer_id "
@@ -136,7 +147,7 @@ public class TripService {
                         rs.getString("category"), rs.getString("departure_city"), rs.getString("description"),
                         rs.getString("cover_image_url"), Sql.stringList(rs, "inclusions"),
                         rs.getObject("start_date", LocalDate.class), rs.getObject("end_date", LocalDate.class),
-                        rs.getInt("duration_days"), rs.getLong("price_paise") / 100, rs.getLong("token_paise") / 100,
+                        rs.getInt("duration_days"), rs.getLong("price_paise") / 100,
                         rs.getInt("seats_left"), rs.getInt("total_seats"), rs.getString("business_name"),
                         rs.getDouble("avg_rating"), rs.getLong("review_count"), List.of()))
                 .optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
@@ -162,15 +173,15 @@ public class TripService {
 
         jdbc.sql("""
                 INSERT INTO trips (id, slug, organizer_id, title, destination, category, departure_city, description,
-                                   cover_image_url, inclusions, start_date, end_date, total_seats, price_paise, token_paise)
+                                   cover_image_url, inclusions, start_date, end_date, total_seats, price_paise)
                 VALUES (:id, :slug, :org, :title, :dest, :cat, :city, :desc, :img,
-                        string_to_array(:inc, E'\\n'), :start, :end, :seats, :price, :token)""")
+                        string_to_array(:inc, E'\\n'), :start, :end, :seats, :price)""")
                 .param("id", id).param("slug", slug).param("org", organizerId).param("title", title)
                 .param("dest", ContactPolicy.clean(r.destination(), true)).param("cat", r.category())
                 .param("city", ContactPolicy.clean(r.departureCity(), true))
                 .param("desc", ContactPolicy.clean(r.description(), false)).param("img", r.coverImageUrl())
                 .param("inc", String.join("\n", inc)).param("start", r.startDate()).param("end", r.endDate())
-                .param("seats", r.totalSeats()).param("price", r.priceInr() * 100L).param("token", r.tokenInr() * 100L)
+                .param("seats", r.totalSeats()).param("price", r.priceInr() * 100L)
                 .update();
 
         if (r.itinerary() != null) {
@@ -187,12 +198,12 @@ public class TripService {
     @Transactional(readOnly = true)
     public List<OwnTrip> mine(UUID organizerId) {
         return jdbc.sql("""
-                SELECT id, slug, title, destination, start_date, status, total_seats, seats_held, seats_booked, price_paise
+                SELECT id, slug, title, destination, start_date, status, total_seats, seats_booked, price_paise
                 FROM trips WHERE organizer_id = :o ORDER BY created_at DESC""")
                 .param("o", organizerId)
                 .query((rs, i) -> new OwnTrip(rs.getObject("id", UUID.class), rs.getString("slug"), rs.getString("title"),
                         rs.getString("destination"), rs.getObject("start_date", LocalDate.class), rs.getString("status"),
-                        rs.getInt("total_seats"), rs.getInt("seats_held"), rs.getInt("seats_booked"),
+                        rs.getInt("total_seats"), rs.getInt("seats_booked"),
                         rs.getLong("price_paise") / 100))
                 .list();
     }
@@ -207,13 +218,13 @@ public class TripService {
         audit.log(organizerId, "TRIP_SUBMITTED", "trip", tripId.toString());
     }
 
-    /** Only trips with no seats held or sold can be cancelled for now. Refund handling arrives with payments. */
+    /** Only trips with no seats sold can be cancelled for now. */
     @Transactional
     public void cancel(UUID organizerId, UUID tripId) {
         int n = jdbc.sql("""
                 UPDATE trips SET status = 'CANCELLED', updated_at = now()
                 WHERE id = :id AND organizer_id = :o AND status IN ('DRAFT','PENDING_REVIEW','PUBLISHED')
-                  AND seats_held = 0 AND seats_booked = 0""")
+                  AND seats_booked = 0""")
                 .param("id", tripId).param("o", organizerId).update();
         if (n == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Trip has bookings or cannot be cancelled");
         audit.log(organizerId, "TRIP_CANCELLED", "trip", tripId.toString());
@@ -223,13 +234,13 @@ public class TripService {
     public List<RosterRow> roster(UUID organizerId, UUID tripId) {
         Integer owned = jdbc.sql("SELECT count(*) FROM trips WHERE id = :t AND organizer_id = :o")
                 .param("t", tripId).param("o", organizerId).query(Integer.class).single();
-        if (owned == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found");   // not 403: don't leak existence
+        if (owned == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found");
         audit.log(organizerId, "ROSTER_VIEWED", "trip", tripId.toString());
         return jdbc.sql("""
                 SELECT b.booking_ref, b.status, a.full_name, a.phone, a.email,
                        a.emergency_contact_name, a.emergency_contact_phone
                 FROM bookings b JOIN booking_attendees a ON a.booking_id = b.id
-                WHERE b.trip_id = :t AND b.status IN ('TOKEN_PAID','CONFIRMED') ORDER BY b.created_at""")
+                WHERE b.trip_id = :t AND b.status = 'CONFIRMED' ORDER BY b.created_at""")
                 .param("t", tripId)
                 .query((rs, i) -> new RosterRow(rs.getString("booking_ref"), rs.getString("status"),
                         rs.getString("full_name"), rs.getString("phone"), rs.getString("email"),
@@ -276,7 +287,6 @@ public class TripService {
     private void validate(TripRequest r) {
         if (!CATEGORIES.contains(r.category())) throw bad("Unknown category");
         if (r.endDate().isBefore(r.startDate())) throw bad("End date is before start date");
-        if (r.tokenInr() > r.priceInr()) throw bad("Token cannot exceed the trip price");
         if (r.itinerary() != null) {
             Set<Integer> days = new HashSet<>();
             for (ItineraryItem d : r.itinerary()) {

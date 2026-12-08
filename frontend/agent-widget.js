@@ -48,6 +48,11 @@
         ? '<br><button type="button" class="ta-trip-btn" data-trip-id="' + id + '">View &amp; Lock \u2192</button>'
         : "";
     });
+    // Auto-link trip URLs mentioned by the agent
+    html = html.replace(
+      /(https?:\/\/chalochalein\.com\/trips\/[A-Za-z0-9_-]+)/g,
+      '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:var(--accent-primary,#c06048);text-decoration:underline;">$1</a>'
+    );
     return html.replace(/\n/g, "<br>");
   }
 

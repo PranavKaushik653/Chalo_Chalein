@@ -8,6 +8,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record TripSyncItem(
         String id,
+        String slug,
         String title,
         String destination,
         String category,
@@ -16,7 +17,6 @@ public record TripSyncItem(
         String endDate,
         Integer totalSeats,
         Integer availableSeats,
-        Integer tokenAmount,
         Integer totalPrice,
         Organizer organizer,
         String description,

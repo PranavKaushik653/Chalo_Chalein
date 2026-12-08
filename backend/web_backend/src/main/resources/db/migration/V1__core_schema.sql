@@ -58,10 +58,8 @@ CREATE TABLE trips (
                        end_date            DATE NOT NULL,
                        duration_days       INT GENERATED ALWAYS AS (end_date - start_date + 1) STORED,
                        total_seats         INT NOT NULL CHECK (total_seats > 0),
-                       seats_held          INT NOT NULL DEFAULT 0,
                        seats_booked        INT NOT NULL DEFAULT 0,
-                       price_paise         BIGINT NOT NULL CHECK (price_paise > 0),   -- per person
-                       token_paise         BIGINT NOT NULL CHECK (token_paise > 0),   -- per person
+                       price_paise         BIGINT NOT NULL CHECK (price_paise > 0),   -- per person, full price
                        booking_cutoff_days INT NOT NULL DEFAULT 3 CHECK (booking_cutoff_days >= 0),
                        status              VARCHAR(16) NOT NULL DEFAULT 'DRAFT'
                            CHECK (status IN ('DRAFT','PENDING_REVIEW','PUBLISHED','CANCELLED','COMPLETED')),
@@ -74,10 +72,9 @@ CREATE TABLE trips (
                                                  coalesce(destination,'') || ' ' ||
                                                  coalesce(description,''))) STORED,
                        CONSTRAINT ck_trip_dates   CHECK (end_date >= start_date),
-                       CONSTRAINT ck_trip_token   CHECK (token_paise <= price_paise),
-                       CONSTRAINT ck_trip_nonneg  CHECK (seats_held >= 0 AND seats_booked >= 0),
+                       CONSTRAINT ck_trip_nonneg  CHECK (seats_booked >= 0),
     -- the last line of defence: the database itself refuses to overbook
-                       CONSTRAINT ck_trip_no_overbooking CHECK (seats_held + seats_booked <= total_seats)
+                       CONSTRAINT ck_trip_no_overbooking CHECK (seats_booked <= total_seats)
 );
 CREATE INDEX ix_trips_published_start ON trips (start_date) WHERE status = 'PUBLISHED';
 CREATE INDEX ix_trips_organizer       ON trips (organizer_id);
@@ -99,35 +96,21 @@ CREATE TABLE bookings (
                           user_id           UUID NOT NULL REFERENCES users(id),
                           seats             INT NOT NULL CHECK (seats BETWEEN 1 AND 6),
                           status            VARCHAR(16) NOT NULL
-                              CHECK (status IN ('PENDING_PAYMENT','TOKEN_PAID','CONFIRMED',
-                                                'EXPIRED','CANCELLED','COMPLETED')),
+                              CHECK (status IN ('CONFIRMED','CANCELLED','COMPLETED')),
                           price_paise       BIGINT NOT NULL CHECK (price_paise > 0),  -- per seat, snapshot
-                          token_paise       BIGINT NOT NULL CHECK (token_paise > 0),  -- per seat, snapshot
                           total_paise       BIGINT NOT NULL,
-                          token_total_paise BIGINT NOT NULL,
-                          hold_expires_at   TIMESTAMPTZ,
-                          balance_due_at    TIMESTAMPTZ NOT NULL,
-                          payout_status     VARCHAR(20) NOT NULL DEFAULT 'NONE'
-                              CHECK (payout_status IN ('NONE','HELD_IN_ESCROW','RELEASE_SCHEDULED',
-                                                       'DISBURSED','REFUNDED')),
-                          cancelled_at      TIMESTAMPTZ,
-                          cancelled_by      VARCHAR(10) CHECK (cancelled_by IN ('USER','ORGANISER','ADMIN','SYSTEM')),
-                          cancel_reason     VARCHAR(300),
                           idempotency_key   VARCHAR(64) NOT NULL,
                           version           BIGINT NOT NULL DEFAULT 0,
                           created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
                           updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
                           CONSTRAINT ck_booking_totals CHECK (
-                              total_paise = price_paise * seats AND
-                              token_total_paise = token_paise * seats AND
-                              token_total_paise <= total_paise),
+                              total_paise = price_paise * seats),
                           CONSTRAINT ux_booking_idempotency UNIQUE (user_id, idempotency_key)
 );
--- a user can hold only ONE live booking per trip
+-- a user can have only ONE confirmed booking per trip
 CREATE UNIQUE INDEX ux_one_active_booking_per_user_trip
     ON bookings (user_id, trip_id)
-    WHERE status IN ('PENDING_PAYMENT','TOKEN_PAID','CONFIRMED');
-CREATE INDEX ix_bookings_hold_expiry ON bookings (hold_expires_at) WHERE status = 'PENDING_PAYMENT';
+    WHERE status = 'CONFIRMED';
 CREATE INDEX ix_bookings_trip_status ON bookings (trip_id, status);
 CREATE INDEX ix_bookings_user        ON bookings (user_id, created_at DESC);
 
@@ -198,8 +181,7 @@ CREATE VIEW agent_trips_v AS
 SELECT t.slug AS trip_id, t.title, t.destination, t.category, t.departure_city,
        t.start_date, t.end_date, t.duration_days,
        (t.price_paise / 100) AS price_inr,
-       (t.token_paise / 100) AS token_inr,
-       (t.total_seats - t.seats_held - t.seats_booked) AS seats_left,
+       (t.total_seats - t.seats_booked) AS seats_left,
        t.total_seats, t.description, t.inclusions, t.search_tsv,
        o.business_name AS organizer_name,
        s.avg_rating AS organizer_rating, s.review_count AS organizer_reviews

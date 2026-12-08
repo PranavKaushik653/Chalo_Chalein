@@ -8,21 +8,21 @@ public final class TripDto {
     private TripDto() {}
 
     public record TripSummary(
-            String tripId, String title, String destination, String category,
+            String tripId, String slug, String tripUrl, String title, String destination, String category,
             String startDate, int days, int pricePerPerson, int totalForGroup,
-            int tokenPerPerson, int seatsLeft, int totalSeats,
+            int seatsLeft, int totalSeats,
             String organizer, Double organizerRating, List<String> matchedActivities) {}
 
     public record SearchResult(boolean exactMatch, String note, int count, List<TripSummary> trips) {}
 
     public record DestinationInfo(
-            String tripId, String destination, String category, String startDate,
+            String tripId, String slug, String tripUrl, String destination, String category, String startDate,
             int days, int pricePerPerson, int seatsLeft) {}
 
     public record TripDetail(
-            String tripId, String title, String destination, String category,
+            String tripId, String slug, String tripUrl, String title, String destination, String category,
             String startDate, String endDate, int days, int nights,
-            int pricePerPerson, int tokenPerPerson, int seatsLeft, int totalSeats,
+            int pricePerPerson, int seatsLeft, int totalSeats,
             String organizer, boolean organizerVerified, Double organizerRating, Integer organizerTripsDone,
             String description, String itinerary, String inclusions) {}
 
@@ -31,7 +31,6 @@ public final class TripDto {
     public record Comparison(List<TripDetail> trips, List<String> notFound) {}
 
     public record Quote(
-            boolean found, boolean canBook, String tripId, String title, int travelers,
-            int seatsLeft, int pricePerPerson, int totalCost, int tokenToPayNow,
-            int balanceDue, String balanceDueBy, String message) {}
+            boolean found, boolean canBook, String tripId, String slug, String tripUrl, String title, int travelers,
+            int seatsLeft, int pricePerPerson, int totalCost, String message) {}
 }

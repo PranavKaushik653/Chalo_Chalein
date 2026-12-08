@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,61 +23,54 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-    private UUID resolveUserId(AppUserDetails user, String headerUserId) {
-        if (user != null && user.getId() != null) {
-            return user.getId();
-        }
-        if (headerUserId != null && !headerUserId.isBlank()) {
-            try {
-                return UUID.fromString(headerUserId.trim());
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication or X-User-Id header required");
-    }
-
-    @PostMapping("/hold")
-    public ResponseEntity<BookingService.BookingView> hold(
+    @PostMapping
+    @PreAuthorize("hasAnyRole('TRAVELLER','ORGANISER','ADMIN')")
+    public ResponseEntity<BookingService.BookingView> create(
             @AuthenticationPrincipal AppUserDetails user,
-            @RequestHeader(value = "X-User-Id", required = false) String headerUserId,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
-            @Valid @RequestBody BookingService.HoldRequest request
+            @Valid @RequestBody BookingService.BookingRequest request
     ) {
-        UUID userId = resolveUserId(user, headerUserId);
+        if (user == null || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             idempotencyKey = UUID.randomUUID().toString();
         }
-        BookingService.BookingView view = bookingService.hold(userId, idempotencyKey, request);
+        BookingService.BookingView view = bookingService.book(user.getId(), idempotencyKey, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(view);
     }
 
     @GetMapping("/mine")
-    public ResponseEntity<List<BookingService.BookingView>> mine(
-            @AuthenticationPrincipal AppUserDetails user,
-            @RequestHeader(value = "X-User-Id", required = false) String headerUserId
-    ) {
-        UUID userId = resolveUserId(user, headerUserId);
-        return ResponseEntity.ok(bookingService.mine(userId));
+    @PreAuthorize("hasAnyRole('TRAVELLER','ORGANISER','ADMIN')")
+    public ResponseEntity<List<BookingService.BookingView>> mine(@AuthenticationPrincipal AppUserDetails user) {
+        if (user == null || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        return ResponseEntity.ok(bookingService.mine(user.getId()));
     }
 
     @GetMapping("/{ref}")
+    @PreAuthorize("hasAnyRole('TRAVELLER','ORGANISER','ADMIN')")
     public ResponseEntity<BookingService.BookingView> getBooking(
             @PathVariable String ref,
-            @AuthenticationPrincipal AppUserDetails user,
-            @RequestHeader(value = "X-User-Id", required = false) String headerUserId
+            @AuthenticationPrincipal AppUserDetails user
     ) {
-        UUID userId = resolveUserId(user, headerUserId);
-        return ResponseEntity.ok(bookingService.one(userId, ref));
+        if (user == null || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        return ResponseEntity.ok(bookingService.one(user.getId(), ref));
     }
 
-    @PostMapping("/{ref}/release")
-    public ResponseEntity<Map<String, String>> releaseHold(
+    @PostMapping("/{ref}/cancel")
+    @PreAuthorize("hasAnyRole('TRAVELLER','ORGANISER','ADMIN')")
+    public ResponseEntity<Map<String, String>> cancelBooking(
             @PathVariable String ref,
-            @AuthenticationPrincipal AppUserDetails user,
-            @RequestHeader(value = "X-User-Id", required = false) String headerUserId
+            @AuthenticationPrincipal AppUserDetails user
     ) {
-        UUID userId = resolveUserId(user, headerUserId);
-        bookingService.releaseHold(userId, ref);
-        return ResponseEntity.ok(Map.of("message", "Seat hold released successfully"));
+        if (user == null || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        bookingService.cancelBooking(user.getId(), ref);
+        return ResponseEntity.ok(Map.of("message", "Booking cancelled successfully"));
     }
 }

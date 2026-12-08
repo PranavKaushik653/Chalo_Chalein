@@ -18,6 +18,12 @@ public class Trip {
     @Column(length = 80)
     private String id;
 
+    @Column(length = 120)
+    private String slug;
+
+    @Column(length = 200)
+    private String tripUrl;
+
     @Column(nullable = false, length = 250)
     private String title;
 

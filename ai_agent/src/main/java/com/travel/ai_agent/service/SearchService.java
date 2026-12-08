@@ -19,7 +19,6 @@ public class SearchService {
     private static final int MAX_RESULTS = 5;
     private static final double RELAXED_BUDGET_FACTOR = 1.30;
     private static final int RELAXED_DAY_SLACK = 2;
-    private static final int BALANCE_DUE_DAYS_BEFORE = 3;
 
     private final TripRepository tripRepository;
 
@@ -122,7 +121,8 @@ public class SearchService {
     public List<DestinationInfo> destinations() {
         return tripRepository.findBookable(today(), 1).stream()
                 .sorted(Comparator.comparing(Trip::getStartDate))
-                .map(t -> new DestinationInfo(t.getId(), t.getDestination(), t.getCategory(),
+                .map(t -> new DestinationInfo(t.getId(), t.getSlug(), t.getTripUrl(),
+                        t.getDestination(), t.getCategory(),
                         t.getStartDate().toString(), t.getDurationDays(), t.getTotalPrice(), t.getAvailableSeats()))
                 .toList();
     }
@@ -151,14 +151,11 @@ public class SearchService {
         int n = Math.max(1, travelers);
         Optional<Trip> opt = resolve(ref);
         if (opt.isEmpty()) {
-            return new Quote(false, false, ref, null, n, 0, 0, 0, 0, 0, null, "No trip found for " + ref);
+            return new Quote(false, false, ref, null, null, null, n, 0, 0, 0, "No trip found for " + ref);
         }
         Trip t = opt.get();
         int price = t.getTotalPrice();
         int total = price * n;
-        int tokenNow = t.getTokenAmount() * n;
-        LocalDate dueBy = t.getStartDate().minusDays(BALANCE_DUE_DAYS_BEFORE);
-        if (dueBy.isBefore(today())) dueBy = today();
 
         boolean open = t.getStartDate().isAfter(today());
         boolean enough = t.getAvailableSeats() >= n;
@@ -169,19 +166,19 @@ public class SearchService {
         } else if (!enough) {
             msg = "Only " + t.getAvailableSeats() + " seat(s) left, not enough for " + n + " travellers.";
         } else {
-            msg = "Seats available. Each traveller locks a seat with the token; the balance is due by " + dueBy + ".";
+            msg = "Full payment of " + formatInr(total) + " required to confirm " + n + " seat(s). Book: " + t.getTripUrl();
         }
-        return new Quote(true, open && enough, t.getId(), t.getTitle(), n, t.getAvailableSeats(),
-                price, total, tokenNow, total - tokenNow, dueBy.toString(), msg);
+        return new Quote(true, open && enough, t.getId(), t.getSlug(), t.getTripUrl(), t.getTitle(), n,
+                t.getAvailableSeats(), price, total, msg);
     }
 
     // ----------------------------------------------------------------- mapping
 
     private TripSummary toSummary(Trip t, List<String> matched, int travelers) {
         return new TripSummary(
-                t.getId(), t.getTitle(), t.getDestination(), t.getCategory(),
+                t.getId(), t.getSlug(), t.getTripUrl(), t.getTitle(), t.getDestination(), t.getCategory(),
                 t.getStartDate().toString(), t.getDurationDays(),
-                t.getTotalPrice(), t.getTotalPrice() * travelers, t.getTokenAmount(),
+                t.getTotalPrice(), t.getTotalPrice() * travelers,
                 t.getAvailableSeats(), t.getTotalSeats(),
                 t.getOrganizerName(), t.getOrganizerRating(), matched);
     }
@@ -189,9 +186,9 @@ public class SearchService {
     private TripDetail toDetail(Trip t) {
         int d = t.getDurationDays();
         return new TripDetail(
-                t.getId(), t.getTitle(), t.getDestination(), t.getCategory(),
+                t.getId(), t.getSlug(), t.getTripUrl(), t.getTitle(), t.getDestination(), t.getCategory(),
                 t.getStartDate().toString(), t.getEndDate().toString(), d, Math.max(0, d - 1),
-                t.getTotalPrice(), t.getTokenAmount(), t.getAvailableSeats(), t.getTotalSeats(),
+                t.getTotalPrice(), t.getAvailableSeats(), t.getTotalSeats(),
                 t.getOrganizerName(), t.isOrganizerVerified(), t.getOrganizerRating(), t.getOrganizerTripsDone(),
                 t.getDescription(), t.getItinerary(), t.getInclusions());
     }
@@ -255,6 +252,11 @@ public class SearchService {
 
     private static String nz(String s) {
         return s == null ? "" : s;
+    }
+
+    private static String formatInr(int paiseOrInr) {
+        // The value is already in INR (not paise) in this service layer
+        return "₹" + paiseOrInr;
     }
 
     /** Accepts "November", "nov", "11". Returns null if absent or unparseable. */

@@ -69,9 +69,13 @@ public class TripSyncService {
                 .map(s -> nz(s.day()) + ": " + nz(s.desc()))
                 .collect(Collectors.joining(" | "));
         String inclusions = i.inclusions() == null ? "" : String.join("; ", i.inclusions());
+        String slug = blank(i.slug()) ? i.id().trim() : i.slug().trim();
+        String tripUrl = "https://chalochalein.com/trips/" + slug;
 
         return Trip.builder()
                 .id(cut(i.id().trim(), 80))
+                .slug(cut(slug, 120))
+                .tripUrl(cut(tripUrl, 500))
                 .title(cut(i.title(), 250))
                 .destination(cut(nz(i.destination()), 200))
                 .category(cut(i.category(), 60))
