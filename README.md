@@ -1,149 +1,136 @@
 # Chalo Chalein
 
-**One platform to find, compare and book group travel packages in India, with an AI Travel Agent that picks the right trip for you.**
+**A platform for discovering and booking group travel packages in India, with an AI assistant that helps you pick the right trip.**
 
-Chalo Chalein is a marketplace for youth group trips. Travellers lock a seat with a small token, and organisers manage seats and rosters in one place instead of Instagram DMs.
+Group trips for young travellers are mostly sold through Instagram pages and DMs, so comparing options is slow and paying a stranger by UPI is risky. Chalo Chalein puts verified organisers and their trips in one place, lets travellers lock a seat with a small token, and gives organisers tools to manage seats and guest lists.
 
-> **Status:** the marketplace UI and AI Travel Agent work end to end. The full database-backed product (accounts, bookings, payments, escrow) is **in progress**. See [Future scope](#future-scope).
+> **Status: in active development.** The marketplace UI and AI assistant work as a demo. The production backend (accounts, trips, bookings, seat locking) is being built, and payments come last. See [Status](#status).
 
-## The problem
+## What it does
 
-Group trips in India are sold mostly through Instagram pages and DMs, so travellers compare prices by hand and pay strangers by UPI.
+**Travellers**
+- Browse upcoming trips and filter by vibe, budget and dates
+- Lock a seat with a small token payment, then pay the balance before departure
+- Track bookings and see trip details and itineraries
+- Ask the AI assistant for trip suggestions in plain English
 
-- **Market:** India's packaged holidays market is about [USD 11 billion and fragmented](https://www.dsgcp.com/insights/why-we-partnered-with-wanderon-building-indias-most-loved-experiential-travel-platform), and domestic tourist visits reached about [2.95 billion in 2024](https://www.policyedge.in/p/india-tourism-data-compendium-2025).
-- **Organisers** track seats and deposits in chats and spreadsheets.
+**Organisers**
+- Apply to become a verified organiser
+- List trip batches with seats, price and token amount
+- See live seat counts and guest rosters for their own trips
 
-There is no public count of Instagram travel-group pages, so these figures show the audience and market they operate in.
+**Admins**
+- Verify organisers and review trips before they go live
 
-## The solution
+## The AI assistant
 
-- **Travellers:** one place to browse trips with filters, lock a seat with a token, and pay the balance later. Escrow protection is part of the design.
-- **Organisers:** host a batch, track live seats, and download rosters.
-- **AI Travel Agent:** describe budget, group size, month and vibe, and it recommends matching trips with a "View & Lock" button.
+You describe what you want, for example *"2 of us, under ₹8,000 each, trekking in November"*, and the assistant recommends matching trips from the live listings.
 
-```mermaid
-flowchart LR
-    A["Discover<br/>filters or Travel Agent"] --> B["Compare<br/>details and itinerary"]
-    B --> C["Lock seat<br/>token payment"]
-    C --> D["Pay balance<br/>before departure"]
-    D --> E["Travel<br/>trip group and SOS"]
-    E --> F["Review<br/>verified feedback"]
-```
+- It uses **tool calling**: Gemini picks a tool, our code searches the database, and the answer is written only from those results, so it can't invent prices or seats.
+- It runs as a **separate internal service** that can read only a read-only view of published trips, never user or booking data.
+- It **cannot book or pay**. It finds trips and sends you to the trip page, where you confirm. Money and irreversible actions stay behind login, CSRF protection and your own click.
+- Trip text written by organisers is treated as untrusted data, so links, phone numbers and handles are blocked from listings and stripped from replies.
+
+## How seat booking works
+
+Seats can't be oversold. Each trip has `total_seats`, `seats_held` and `seats_booked`. A hold is one atomic SQL statement that adds seats to `seats_held` only if there is still room, so two people clicking the last seat at once can't both win. Holds last 10 minutes, a scheduled job releases abandoned ones, and a database constraint is the final safety net. A seat becomes booked only after a verified payment webhook (payments are the last milestone).
 
 ## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph FE["Frontend: chalo_chalein_main/frontend"]
-        UI["Marketplace UI<br/>index.html, app.js"]
-        LS[("Browser storage<br/>trips, bookings")]
-        W["Travel Agent widget<br/>agent-widget.js"]
-    end
-    subgraph BE["Backend: chalo_chalein_main/backend (Spring Boot)"]
-        C["AgentController<br/>/api/agent"]
-        CS["ChatService<br/>Spring AI ChatClient"]
-        TT["TripTools<br/>5 tools"]
-        SS["SearchService<br/>filter, rank, quote"]
-        DB[("H2 trips table<br/>PostgreSQL next")]
-    end
-    GM(("Gemini API"))
-    UI <--> LS
-    UI --- W
-    W -->|"sync trips, then chat"| C
-    C --> CS
-    CS <--> GM
-    CS --> TT
-    TT --> SS
-    SS --> DB
-    C --> DB
+flowchart LR
+    B["Browser"] --> BE["backend<br/>Spring Boot, port 8080"]
+    BE --> DB[("PostgreSQL")]
+    BE -->|"internal call"| AG["ai_agent<br/>Spring AI, port 8081"]
+    AG -->|"read-only views"| DB
+    AG <--> GM(("Gemini"))
 ```
 
-## How the AI agent works
-
-Gemini knows nothing about our trips. It picks a Java **tool**, our code queries the trips at that moment, and Gemini writes the answer from the results. It never guesses prices, dates or seats.
-
-```mermaid
-sequenceDiagram
-    actor T as Traveller
-    participant W as Widget
-    participant API as Backend
-    participant LLM as Gemini
-    participant DB as Trips table
-
-    T->>W: 2 of us, under 8000 each, trekking in November
-    W->>API: sync current trips, then send message
-    API->>LLM: prompt, history, tool list
-    LLM-->>API: call searchTrips(...)
-    API->>DB: bookable trips
-    DB-->>API: rows ranked top 5
-    API->>LLM: tool result
-    LLM-->>API: short answer with trip ids
-    API-->>W: reply
-    W-->>T: recommendations with View and Lock buttons
-```
-
-**Tools:** `searchTrips`, `listDestinations`, `getTripDetails`, `compareTrips`, `checkAvailabilityAndCost`.
-
-## How the backend works
-
-- **Trip sync (temporary):** trips currently live in the browser, so the widget sends them to `PUT /api/agent/trips/sync` before each message. The agent therefore answers from exactly what the traveller sees.
-- **Search:** only future trips with enough seats from verified organisers are considered. If nothing fits, it relaxes price (+30%) and trip length (±2 days) and says so.
-- **Ranking:** activity, vibe and month matches, price closeness to budget, and organiser rating.
-- **Guardrails:** the agent is read-only, only states facts from tool results, caps messages at 1,000 characters, and fails fast if Gemini is overloaded.
-
-| Endpoint | Purpose |
-| :--- | :--- |
-| `PUT /api/agent/trips/sync` | Replace the agent's trips with the site's current trips |
-| `POST /api/agent/chat` | Body `{message, conversationId}`, returns `{reply}` |
-| `GET /api/agent/health` | Backend status and trip count |
+The browser talks only to `backend`. The backend handles login, roles and booking rules, and forwards assistant messages to `ai_agent`.
 
 ## Tech stack
 
-Java 21, Spring Boot 4, Spring AI 2 with Google Gemini, Spring Data JPA, H2 (PostgreSQL driver included), Maven, and a vanilla HTML, CSS and JavaScript frontend.
+| Layer | Technology |
+| :--- | :--- |
+| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA, JDBC |
+| Database | PostgreSQL 16 with Flyway migrations |
+| AI | Spring AI with Google Gemini (tool calling) |
+| Frontend | HTML, CSS, JavaScript (Thymeleaf pages planned) |
+| Local infra | Docker Compose |
 
-## Run it on your machine
+## Repository structure
 
-**Prerequisites:** JDK 21+, Git, a free [Gemini API key](https://aistudio.google.com/apikey), and Python 3 (or any static file server). Maven is not needed.
-
-```bash
-git clone https://github.com/PranavKaushik653/Chalo_Chalein.git
-cd Chalo_Chalein/chalo_chalein_main
+```
+Chalo_Chalein/
+├── docker-compose.yml        Postgres for local development
+├── frontend/                 current UI (demo data in the browser)
+├── backend/web_backend/      main Spring Boot application
+│   └── src/main/
+│       ├── java/com/chalochalein/backend/
+│       │   ├── config/ common/ user/ organizer/ trip/ booking/ controller/
+│       └── resources/db/migration/    Flyway SQL migrations
+└── ai_agent/                 separate AI assistant service
 ```
 
-**1. Backend (port 8081).** Set the key as an environment variable and never commit it.
+## Run it locally
+
+**Prerequisites:** JDK 21 or newer, Docker Desktop, Git, and a free [Gemini API key](https://aistudio.google.com/apikey).
+
+**1. Database.** In the repo root, create a `.env` file with `DB_PASSWORD=choose_a_password`, then:
 
 ```bash
-export GEMINI_API_KEY="your_key"      # PowerShell: $env:GEMINI_API_KEY="your_key"
-cd backend
-./mvnw spring-boot:run                # Windows: .\mvnw.cmd spring-boot:run
+docker compose up -d
 ```
 
-**2. Frontend (port 5500).** In a second terminal:
+Postgres listens on `localhost:5433`.
+
+**2. Backend.** Set `DB_PASSWORD` in your environment or IDE run configuration, then:
 
 ```bash
-cd chalo_chalein_main/frontend
+cd backend/web_backend
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+```
+
+Flyway creates the tables on first start. The backend runs on http://localhost:8080.
+
+**3. AI assistant** (optional, separate terminal):
+
+```bash
+cd ai_agent
+export GEMINI_API_KEY=your_key
+./mvnw spring-boot:run
+```
+
+**4. Frontend demo:**
+
+```bash
+cd frontend
 python -m http.server 5500
 ```
 
-**3.** Open http://localhost:5500 and click the animated **Travel Agent** button. Try `2 of us, under ₹8,000 each, trekking in November`.
+Never commit `.env` or API keys.
 
-Optional: set `GEMINI_MODEL` to choose the Gemini model. Check http://localhost:8081/api/agent/health to confirm the backend is up.
+## Status
 
-| Problem | Fix |
+| Area | State |
 | :--- | :--- |
-| Widget can't reach the service | Backend isn't running, or the port differs |
-| Gemini `403` or `404` | Create a new key, or change `GEMINI_MODEL` |
-| Gemini `503` or slow answers | The model is overloaded; switch to another model |
+| Marketplace UI (browse, trip details, dashboards, host a trip) | Working demo, data stored in the browser |
+| Database schema and Flyway migrations | Done |
+| Accounts, login and role-based access | In progress |
+| Trips: create, review, publish | In progress |
+| Seat holds, expiry and concurrency test | Built, being verified |
+| AI assistant | Working as a demo, moving to read from the real database |
+| Server-rendered pages replacing the demo UI | Planned |
+| Payments, webhooks, refunds, organiser payouts | Planned (last) |
 
-## Future scope
+## Roadmap
 
-**In progress: moving from a browser-stored demo to a complete, database-backed product.**
-
-1. PostgreSQL for trips, organisers, bookings and reviews, behind Spring Boot APIs. The frontend and agent read the same database, and the sync bridge is removed.
-2. JWT auth, organiser KYC and GST verification, and the SOS backend.
-3. Redis seat locks (10-minute TTL), optimistic locking and idempotent booking APIs.
-4. Payment gateway escrow, delayed payouts, automatic refunds and waitlist.
-5. Agent upgrades: streaming, persistent memory, RAG for vibe and review search, evals, and a fallback model.
+1. Finish accounts, roles and trip management
+2. Verify seat locking under load
+3. Connect the AI service to the database views and put it behind the backend
+4. Replace the demo UI with server-rendered pages that use real data
+5. Security hardening and CI checks
+6. Payments with escrow-style holding of funds
 
 ## Author
 
